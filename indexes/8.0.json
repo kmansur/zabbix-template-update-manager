@@ -3,8 +3,8 @@
   "source": {
     "line": "8.0",
     "ref": "release/8.0",
-    "commit": "1a9327c6f42c783b244361b75b9d614489826111",
-    "commit_date": "2026-11-30T10:48:23+02:00",
+    "commit": "5d6954b7102d49d72fe11583809a3e81cb420918",
+    "commit_date": "2026-12-01T17:34:48+02:00",
     "canonical_repository": "https://git.zabbix.com/projects/ZBX/repos/zabbix/",
     "mirror_repository": "https://github.com/zabbix/zabbix"
   },
@@ -187,21 +187,21 @@
       "name": "Microsoft 365 reports by HTTP",
       "technical_name": "Microsoft 365 reports by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-4",
+      "vendor_version": "8.0-5",
       "paths": [
         "templates/app/ms365_http/template_app_microsoft_365_http.yaml"
       ],
       "content_sha256s": [
-        "eabb64e0757ab45fd9eb46bde7b200a9079bfb317f8080906bb97923fd67c236"
+        "fa9cd0b7e2e5077ae4307f40b3f7e3ff0d0318ed345a5365875e543a89967ae1"
       ],
       "sources": [
         {
           "path": "templates/app/ms365_http/template_app_microsoft_365_http.yaml",
-          "sha256": "f2abb792d047dfb4091afd586811122059734e3adb949f171c37727d6455852e"
+          "sha256": "7380ca2938220d91b9bc427f0063e89a956d7b89530825d468c614a63120d9a1"
         }
       ],
-      "version_commit": "df2ee2cb59b02421cca330cf4aaa1b3f4400dde8",
-      "version_date": "2026-08-13T11:58:33+02:00"
+      "version_commit": "6499ec45a313cb5bf0fbf2969dddc2876094f990",
+      "version_date": "2026-12-01T10:51:28+02:00"
     },
     "057558a26d934b4683d73a7058499d62": {
       "uuid": "057558a26d934b4683d73a7058499d62",
@@ -292,21 +292,21 @@
       "name": "Kubernetes cluster state by HTTP",
       "technical_name": "Kubernetes cluster state by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-4",
+      "vendor_version": "8.0-5",
       "paths": [
         "templates/app/kubernetes_http/kubernetes_state_http/template_kubernetes_state.yaml"
       ],
       "content_sha256s": [
-        "99910a219f439ec7cb05e3f9329afc72a4f2701d19b2de85c635dd384b13ce3d"
+        "76fb36fa07568b92a97cc767b8deac4619f57677ccd3355b1cff6764b73639ab"
       ],
       "sources": [
         {
           "path": "templates/app/kubernetes_http/kubernetes_state_http/template_kubernetes_state.yaml",
-          "sha256": "5c2b090209fe519c6f5a70fcbc5f6749e54b57489741bb96e3768a0d68db4e1b"
+          "sha256": "81bb355d1fd73fdb3721fdbc06250151c198184f625bb9efb79b8037d3cafcd8"
         }
       ],
-      "version_commit": "df2ee2cb59b02421cca330cf4aaa1b3f4400dde8",
-      "version_date": "2026-08-13T11:58:33+02:00"
+      "version_commit": "f6b650e471240715e2dc51a686b6f2c54d97c8d3",
+      "version_date": "2026-12-01T09:33:55+02:00"
     },
     "07b32152c3654e8ead4c1eeae24efa8f": {
       "uuid": "07b32152c3654e8ead4c1eeae24efa8f",
@@ -554,7 +554,7 @@
       "sources": [
         {
           "path": "templates/app/github_http/template_app_github_http.yaml",
-          "sha256": "9b522b73d96a2817f5c68ae0643b6f225feae1e792c8a5b7c0acc240d0f1b997"
+          "sha256": "cd17b1f44d8415f1d7c19ba56d2b3dcb0c2f9161f9e7fd09069a5f7e3b542e45"
         }
       ],
       "version_commit": "df2ee2cb59b02421cca330cf4aaa1b3f4400dde8",
@@ -1132,21 +1132,21 @@
       "name": "Kubernetes Controller manager by HTTP",
       "technical_name": "Kubernetes Controller manager by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-1",
+      "vendor_version": "8.0-2",
       "paths": [
         "templates/app/kubernetes_http/kubernetes_controller_manager_http/template_kubernetes_controller_manager.yaml"
       ],
       "content_sha256s": [
-        "07e2011c23bd1325691c4ab78b21bc47fd76f7b7bc8fc7775d22fdb227727f2c"
+        "e150ba38ab1442ad88710f486ab6ee3a37b5bbd78e66cee2cb3c920548577a27"
       ],
       "sources": [
         {
           "path": "templates/app/kubernetes_http/kubernetes_controller_manager_http/template_kubernetes_controller_manager.yaml",
-          "sha256": "0226a07ea3ee3310b3b57988b867bcb53d9ed8c3436dabdd496505e394210baa"
+          "sha256": "808c24125c8f988c5ce42022e4b8ae3e63250843cc01f687175b9327b2545848"
         }
       ],
-      "version_commit": "2d1b077f695cde7c97bf04ca5c5802310a4ef58d",
-      "version_date": "2025-11-10T12:10:11+01:00"
+      "version_commit": "f6b650e471240715e2dc51a686b6f2c54d97c8d3",
+      "version_date": "2026-12-01T09:33:55+02:00"
     },
     "249de8d8d21e4dda9c3f766ab6201378": {
       "uuid": "249de8d8d21e4dda9c3f766ab6201378",
@@ -3363,21 +3363,21 @@
       "name": "GitHub organization by HTTP",
       "technical_name": "GitHub organization by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-3",
+      "vendor_version": "8.0-4",
       "paths": [
         "templates/app/github_http/template_app_github_http.yaml"
       ],
       "content_sha256s": [
-        "d708b12309300682ed88fcc83dba17c0995e4441d7e66ddb9ca74bb1cf47ff28"
+        "6582db115f9e2f44539ee8da12712e4b3a375cce7e2930ab9ca83775e84dfc13"
       ],
       "sources": [
         {
           "path": "templates/app/github_http/template_app_github_http.yaml",
-          "sha256": "9b522b73d96a2817f5c68ae0643b6f225feae1e792c8a5b7c0acc240d0f1b997"
+          "sha256": "cd17b1f44d8415f1d7c19ba56d2b3dcb0c2f9161f9e7fd09069a5f7e3b542e45"
         }
       ],
-      "version_commit": "df2ee2cb59b02421cca330cf4aaa1b3f4400dde8",
-      "version_date": "2026-08-13T11:58:33+02:00"
+      "version_commit": "6499ec45a313cb5bf0fbf2969dddc2876094f990",
+      "version_date": "2026-12-01T10:51:28+02:00"
     },
     "60cb9ccb922e4fd194a1d9573db10237": {
       "uuid": "60cb9ccb922e4fd194a1d9573db10237",
@@ -4439,21 +4439,21 @@
       "name": "Kubernetes API server by HTTP",
       "technical_name": "Kubernetes API server by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-2",
+      "vendor_version": "8.0-3",
       "paths": [
         "templates/app/kubernetes_http/kubernetes_api_server_http/template_kubernetes_api_servers.yaml"
       ],
       "content_sha256s": [
-        "51ee70af9b592bc7fec08e21b1bba676f875dcb2e62a692e1983f095c96964d5"
+        "f495bbf52f7ba526acd0faab34bb052634646723cca48e11a5b40f70a5fda1e3"
       ],
       "sources": [
         {
           "path": "templates/app/kubernetes_http/kubernetes_api_server_http/template_kubernetes_api_servers.yaml",
-          "sha256": "407d44afa5c506eadf1bcffcd73b8734b5d17cd63c24c1cb55beb6416b682ce7"
+          "sha256": "a2425eaa53362a14c43ff39e2357aefab8fa4b363ffe3487fbed02e724f221b2"
         }
       ],
-      "version_commit": "2d1b077f695cde7c97bf04ca5c5802310a4ef58d",
-      "version_date": "2025-11-10T12:10:11+01:00"
+      "version_commit": "f6b650e471240715e2dc51a686b6f2c54d97c8d3",
+      "version_date": "2026-12-01T09:33:55+02:00"
     },
     "861dbdece18f4b8f85214a319995eb3e": {
       "uuid": "861dbdece18f4b8f85214a319995eb3e",
@@ -6833,21 +6833,21 @@
       "name": "HPE iLO by HTTP",
       "technical_name": "HPE iLO by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-4",
+      "vendor_version": "8.0-5",
       "paths": [
         "templates/server/hpe_ilo_http/template_server_hpe_ilo_http.yaml"
       ],
       "content_sha256s": [
-        "dfa698ee0f6a0390e17591fe299685c5370bc7d0d90f6ae33d16c633d71f4029"
+        "4233247e926b02eef19b92f2bee8411ae549ee5775d6c43e09e4769a6876169e"
       ],
       "sources": [
         {
           "path": "templates/server/hpe_ilo_http/template_server_hpe_ilo_http.yaml",
-          "sha256": "712d53ab1edee5b0905eba50f189d6239d25964c1cd4f4f67fa173de5c1c8d93"
+          "sha256": "c97afb096d812c2cba86fca691bb427a5dfdfb785ae15446d4b79339a63be5fc"
         }
       ],
-      "version_commit": "df2ee2cb59b02421cca330cf4aaa1b3f4400dde8",
-      "version_date": "2026-08-13T11:58:33+02:00"
+      "version_commit": "7ea011ac062a53cbceb8e4bc4c3d8d452ba403c8",
+      "version_date": "2026-11-16T20:22:59+01:00"
     },
     "d596d6d231bf49c08890aa3ff135ecc6": {
       "uuid": "d596d6d231bf49c08890aa3ff135ecc6",
@@ -7421,21 +7421,21 @@
       "name": "Kubernetes Kubelet by HTTP",
       "technical_name": "Kubernetes Kubelet by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-1",
+      "vendor_version": "8.0-2",
       "paths": [
         "templates/app/kubernetes_http/kubernetes_kubelet_http/template_kubernetes_kubelet.yaml"
       ],
       "content_sha256s": [
-        "4b9d942b85daeede8a663a3f323f2f6ea420a0a6453bb789d4c57a73c126fd46"
+        "7a7db0d1117d91e157238ee7c198ad1ada0a2ddb560d65f115f2299f5890ffd6"
       ],
       "sources": [
         {
           "path": "templates/app/kubernetes_http/kubernetes_kubelet_http/template_kubernetes_kubelet.yaml",
-          "sha256": "9a0c0fcb3efc30dfcd981ba70d5a47ab8a7c95376da25d886887b987b086ebc3"
+          "sha256": "3c08cca76c50eac73fe0387d1af2330a1bb99ab26f5eb80f90c24c3a887ea376"
         }
       ],
-      "version_commit": "2d1b077f695cde7c97bf04ca5c5802310a4ef58d",
-      "version_date": "2025-11-10T12:10:11+01:00"
+      "version_commit": "f6b650e471240715e2dc51a686b6f2c54d97c8d3",
+      "version_date": "2026-12-01T09:33:55+02:00"
     },
     "e7894db1c4c94e0f8715977e751368b3": {
       "uuid": "e7894db1c4c94e0f8715977e751368b3",
@@ -7610,21 +7610,21 @@
       "name": "Kubernetes Scheduler by HTTP",
       "technical_name": "Kubernetes Scheduler by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-1",
+      "vendor_version": "8.0-2",
       "paths": [
         "templates/app/kubernetes_http/kubernetes_scheduler_http/template_kubernetes_scheduler.yaml"
       ],
       "content_sha256s": [
-        "2c2fa5bebadbc915102ab06f7a644a2ba8c8f03ef6e1349af6ca44a0d732ee4f"
+        "cc41639b9e6d8774f13417f66bfa1acf2dd6d184101306ed03ab88450a74cc51"
       ],
       "sources": [
         {
           "path": "templates/app/kubernetes_http/kubernetes_scheduler_http/template_kubernetes_scheduler.yaml",
-          "sha256": "f9a5576453c318c7cccdb765631da386a9d7eff31e62a3b8439edb7fe5e1ad61"
+          "sha256": "ae1365a6f27f710e0e11deba402f85cc0361479d062d32e3061aedbaed40a4e4"
         }
       ],
-      "version_commit": "2d1b077f695cde7c97bf04ca5c5802310a4ef58d",
-      "version_date": "2025-11-10T12:10:11+01:00"
+      "version_commit": "f6b650e471240715e2dc51a686b6f2c54d97c8d3",
+      "version_date": "2026-12-01T09:33:55+02:00"
     },
     "edc752f178f94b9dbaee459ec7bacc66": {
       "uuid": "edc752f178f94b9dbaee459ec7bacc66",
@@ -7778,21 +7778,21 @@
       "name": "Kubernetes nodes by HTTP",
       "technical_name": "Kubernetes nodes by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-3",
+      "vendor_version": "8.0-4",
       "paths": [
         "templates/app/kubernetes_http/kubernetes_nodes_http/template_kubernetes_nodes.yaml"
       ],
       "content_sha256s": [
-        "2681fc2f7d131dee3c3745e54acb037f15426cb2c0021cac956cb44411c4c636"
+        "e7b4915b50c22c00d8c90b73798bbbb4e6e264648f2c5abffb19121ba05d3ceb"
       ],
       "sources": [
         {
           "path": "templates/app/kubernetes_http/kubernetes_nodes_http/template_kubernetes_nodes.yaml",
-          "sha256": "477d4ad6eb5c4f6a56beb0a2780be95b50c7e2768f6c2a8d4baf5c5447c4566c"
+          "sha256": "7e3afedec051e2f7bc4e18feb0fa7b8724faa46cff3e006ef8bad793cbfc0c77"
         }
       ],
-      "version_commit": "df2ee2cb59b02421cca330cf4aaa1b3f4400dde8",
-      "version_date": "2026-08-13T11:58:33+02:00"
+      "version_commit": "f6b650e471240715e2dc51a686b6f2c54d97c8d3",
+      "version_date": "2026-12-01T09:33:55+02:00"
     },
     "f445dac89ff74deabaae9dcb84815998": {
       "uuid": "f445dac89ff74deabaae9dcb84815998",
