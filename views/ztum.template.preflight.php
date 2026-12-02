@@ -9,6 +9,7 @@ $statusLabels = [
 	'blocked_readiness' => _('Blocked — readiness prerequisite not met'),
 	'blocked_candidate' => _('Blocked — upstream candidate identity unresolved'),
 	'blocked_backup' => _('Blocked — rollback evidence unresolved'),
+	'blocked_dependencies' => _('Blocked — required templates are not installed'),
 	'passed' => _('Passed — eligible for controlled update confirmation')
 ];
 
@@ -65,6 +66,17 @@ $page
 	->addItem(FrontendUi::description(_(
 		'This preflight was recomputed from the current template, current validated upstream source and newest verified rollback backup.'
 	)));
+
+$missingDependencies = is_array($preflight['missing_dependencies'] ?? null)
+	? array_values(array_map('strval', $preflight['missing_dependencies']))
+	: [];
+if ($missingDependencies !== []) {
+	$page->addItem(FrontendUi::message(
+		_('The official template links templates that are not installed. Zabbix would reject the import. Install these official templates first, then prepare the update again:')
+			.' '.implode(', ', $missingDependencies),
+		FrontendUi::WARNING
+	));
+}
 
 if ($template !== []) {
 	$templateTable = (new CTableInfo())

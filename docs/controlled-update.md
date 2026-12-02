@@ -20,7 +20,10 @@ A template reaches the controlled update path only after all of these gates succ
 8. any three-way conflicts are fully identified and explicitly reviewed, or no conflict exists;
 9. a persistent rollback artifact has been created;
 10. the newest rollback artifact exactly matches a fresh `configuration.export` of LOCAL;
-11. fresh update preflight passes.
+11. every template linked by the official candidate — top-level template links and host-prototype template links — is already installed locally;
+12. fresh update preflight passes.
+
+Gate 11 is evaluated during analysis, before any rollback backup or confirmation. A candidate with missing linked templates is classified `blocked_dependencies` (reason `missing_template_dependencies`) and the operator sees every missing template name. Zabbix would otherwise reject the whole import (for example `Cannot find template "…" for host prototype "…"`). Missing prerequisites are never installed implicitly: install them through the separate installation flow, then prepare the update again. If the dependency audit cannot run, preflight fails closed with `template_dependencies_unresolved`. This gate is a hard blocker and cannot be acknowledged through the reviewed path.
 
 The standard path still requires no local-overwrite condition and `none`/`low` technical risk.
 
@@ -71,6 +74,7 @@ Bound evidence includes:
 - path-specific SHA-256 of the exact raw upstream YAML bytes;
 - canonical per-template content SHA-256 from the validated index;
 - upstream visible/technical names and vendor name;
+- the sorted names of all templates linked by the candidate (evidence schema 6);
 - verified rollback SHA-256;
 - fresh current-export SHA-256;
 - direct linked-host count;

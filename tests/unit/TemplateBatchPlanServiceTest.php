@@ -285,6 +285,7 @@ $defaultPreflightService = new TemplateBatchPlanService(
 			],
 			'source_path' => $defaultPreflightPath,
 			'external_template_names' => [],
+			'template_dependencies' => ['required' => [], 'installed' => [], 'missing' => [], 'complete' => true],
 			'update_readiness' => [
 				'status' => 'backup_verified',
 				'next_step' => 'run_controlled_preflight',

@@ -40,6 +40,12 @@ $analysis = [
 		'commit' => '0123456789abcdef0123456789abcdef01234567'
 	],
 	'source_path' => 'templates/os/linux/template_os_linux.yaml',
+	'template_dependencies' => [
+		'required' => ['Linux by Zabbix agent active'],
+		'installed' => ['Linux by Zabbix agent active'],
+		'missing' => [],
+		'complete' => true
+	],
 	'update_readiness' => [
 		'status' => 'backup_verified',
 		'write_enabled' => false
