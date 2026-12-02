@@ -36,6 +36,7 @@ $readiness = UpdateReadinessEvaluator::evaluate($template,$baseline,null,$previe
 $analysis = ['template'=>$template,'comparison_error'=>null,
     'upstream_source'=>['commit'=>'0123456789abcdef0123456789abcdef01234567'],
     'source_path'=>$path,'update_readiness'=>$readiness,
+    'template_dependencies'=>['required'=>[],'installed'=>[],'missing'=>[],'complete'=>true],
     'backup_verification'=>$verified];
 $preflight = new TemplateUpdatePreflightService(
     static fn(string $id): array => $analysis,

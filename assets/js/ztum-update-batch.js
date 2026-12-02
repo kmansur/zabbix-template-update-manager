@@ -154,7 +154,12 @@ window.ZTUMUpdateBatchInit = (config, labels) => {
 		setStateText('ztum-local-risk-' + templateId, localRiskLabel,
 			hasKnownLocalRisk ? 'warning' : (category === 'ready' ? 'success' : 'muted'));
 
-		setText('ztum-reason-' + templateId, formatCode(reason));
+		const missingDependencies = Array.isArray(item.missing_dependencies)
+			? item.missing_dependencies.filter((name) => typeof name === 'string' && name.trim() !== '')
+			: [];
+		setText('ztum-reason-' + templateId, missingDependencies.length > 0
+			? formatCode(reason) + ': ' + missingDependencies.join(', ')
+			: formatCode(reason));
 		const manualState = {
 			eligible: manualEligible,
 			evidence: manualEvidence,

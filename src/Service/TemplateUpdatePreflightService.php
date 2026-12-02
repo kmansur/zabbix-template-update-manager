@@ -51,7 +51,8 @@ final class TemplateUpdatePreflightService {
 			'direct_host_count' => 0,
 			'evidence_sha256' => null,
 			'manual_override' => false,
-			'manual_reasons' => []
+			'manual_reasons' => [],
+			'missing_dependencies' => []
 		];
 
 		$template = is_array($analysis['template'] ?? null) ? $analysis['template'] : null;
@@ -96,6 +97,22 @@ final class TemplateUpdatePreflightService {
 			? $analysis['update_readiness']
 			: null;
 		$readinessStatus = (string) ($readiness['status'] ?? 'unavailable');
+
+		$dependencies = is_array($analysis['template_dependencies'] ?? null)
+			? $analysis['template_dependencies']
+			: null;
+		if ($readinessStatus === 'blocked_dependencies'
+				|| ($dependencies !== null && empty($dependencies['complete']))) {
+			$missing = is_array($dependencies['missing'] ?? null)
+				? $dependencies['missing']
+				: (is_array($readiness['missing_dependencies'] ?? null) ? $readiness['missing_dependencies'] : []);
+			$result['status'] = 'blocked_dependencies';
+			$result['next_step'] = 'install_dependencies';
+			$result['reason'] = 'missing_template_dependencies';
+			$result['missing_dependencies'] = self::sortedNames($missing);
+			return $result;
+		}
+
 		$manualRequired = !empty($readiness['manual_confirmation_required']);
 		$manualReasons = is_array($readiness['manual_reasons'] ?? null)
 			? array_values(array_map('strval', $readiness['manual_reasons']))
@@ -146,6 +163,15 @@ final class TemplateUpdatePreflightService {
 			return $result;
 		}
 
+		// Fail closed: the dependency audit must have run and resolved every template link.
+		if ($dependencies === null || !is_array($dependencies['required'] ?? null)) {
+			$result['status'] = 'blocked_candidate';
+			$result['next_step'] = 'resolve_candidate_identity';
+			$result['reason'] = 'template_dependencies_unresolved';
+			return $result;
+		}
+		$requiredDependencies = self::sortedNames($dependencies['required']);
+
 		$rollback = $this->rollbackDescriptor($analysis);
 		if ($rollback === null) {
 			$result['status'] = 'blocked_backup';
@@ -158,7 +184,7 @@ final class TemplateUpdatePreflightService {
 		$result['rollback'] = $rollback;
 
 		$evidence = [
-			'schema_version' => 5,
+			'schema_version' => 6,
 			'templateid' => $result['template']['templateid'],
 			'uuid' => $result['template']['uuid'],
 			'installed_version' => $result['template']['installed_version'],
@@ -171,6 +197,7 @@ final class TemplateUpdatePreflightService {
 			'upstream_technical_name' => $candidate['technical_name'],
 			'upstream_vendor_name' => $candidate['vendor_name'],
 			'external_template_names' => $candidate['external_template_names'],
+			'template_dependencies' => $requiredDependencies,
 			'rollback_sha256' => $rollback['sha256'],
 			'current_export_sha256' => $rollback['current_export_sha256'],
 			'direct_host_count' => $result['direct_host_count'],
@@ -297,6 +324,16 @@ final class TemplateUpdatePreflightService {
 		}
 
 		return true;
+	}
+
+	private static function sortedNames(array $names): array {
+		$names = array_values(array_unique(array_filter(array_map(
+			static fn($name): string => trim((string) $name),
+			$names
+		), static fn(string $name): bool => $name !== '')));
+		sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+
+		return $names;
 	}
 
 	private static function normalizeUuid(string $uuid): string {
