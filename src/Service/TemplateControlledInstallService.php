@@ -2,9 +2,10 @@
 
 namespace Modules\ZabbixTemplateUpdateManager\Service;
 
-use RuntimeException;
+use Modules\ZabbixTemplateUpdateManager\Exception\WriteNotAttemptedException;
 use Throwable;
 
+require_once dirname(__DIR__).'/Exception/WriteNotAttemptedException.php';
 require_once __DIR__.'/TemplateConfigurationImportService.php';
 require_once __DIR__.'/TemplateImportCompareService.php';
 require_once __DIR__.'/TemplateInstallFailureInspectionService.php';
@@ -21,10 +22,16 @@ final class TemplateControlledInstallService {
 	public function execute(string $uuid, string $expectedEvidenceSha256): array {
 		$expectedEvidenceSha256 = strtolower(trim($expectedEvidenceSha256));
 		if (!preg_match('/^[a-f0-9]{64}$/', $expectedEvidenceSha256)) {
-			throw new RuntimeException('The submitted installation evidence fingerprint is invalid.');
+			throw new WriteNotAttemptedException('invalid_evidence', 'The submitted installation evidence fingerprint is invalid.');
 		}
 
-		$preflight = (new TemplateInstallPreflightService())->run($uuid);
+		try {
+			$preflight = (new TemplateInstallPreflightService())->run($uuid);
+		}
+		catch (Throwable $exception) {
+			// The fresh preflight is read-only; failing here means no write was attempted.
+			throw WriteNotAttemptedException::wrap($exception);
+		}
 		if (($preflight['status'] ?? null) !== 'passed' || empty($preflight['write_enabled'])) {
 			return [
 				'status' => 'blocked_preflight',
@@ -62,10 +69,10 @@ final class TemplateControlledInstallService {
 		$format = (string) ($preflight['import_format'] ?? 'json');
 		$ruleProfile = (string) ($preflight['import_rule_profile'] ?? '');
 		if ($source === '') {
-			throw new RuntimeException('The fresh installation preflight did not provide an import source.');
+			throw new WriteNotAttemptedException('install_source_missing', 'The fresh installation preflight did not provide an import source.');
 		}
 		if ($ruleProfile !== TemplateImportCompareService::PROFILE_INSTALL) {
-			throw new RuntimeException('The fresh installation preflight did not preserve the reviewed create-only rule profile.');
+			throw new WriteNotAttemptedException('install_rule_profile_invalid', 'The fresh installation preflight did not preserve the reviewed create-only rule profile.');
 		}
 
 		$candidate = is_array($preflight['candidate'] ?? null) ? $preflight['candidate'] : [];

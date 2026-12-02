@@ -10,10 +10,14 @@ All notable changes to Template Update Manager will be documented in this file.
 - Abandoned batch plans (pending/running with no in-flight entry, e.g. a closed tab) no longer accumulate until the 200-file safety cap blocks all new batches: after the retention window they become explicit terminal `abandoned` evidence (never resumed) and are pruned one window later; expired in-flight entries become `uncertain` evidence instead.
 - Global lock contention during request-bounded batch execution returns the entry to `pending` (no write was attempted) so the same reviewed plan can be retried, instead of permanently blocking it as `failed`.
 - Byte-bounded text truncation is now UTF-8 safe (`mb_strcut`): localized messages (for example pt_BR import errors) no longer produce invalid UTF-8 that silently dropped operation-history entries or blanked UI messages.
+- Batch entry outcome classification: a refusal proven to happen before the import boundary (fresh preflight error, evidence mismatch, candidate reconstruction/identity failure, lock setup failure) is now recorded as `failed` instead of `uncertain`, and operation history records `write_performed = false`; import and post-import exceptions stay `uncertain` (fail closed). The batch UI labels these as *Refused before any configuration write*.
+- Batch bookkeeping no longer runs inside the write `try` block: a plan-state persistence error after a successful write can no longer turn a validated update/install into a reported failure. The response flags `batch_state_error` and the browser stops the batch.
+- `BatchOperationRepository::begin()` now refuses a request whose review mode (`manual_override`) differs from the persisted plan entry.
 
 ### Tests
 
 - Added batch repository regressions (abandoned/in-flight pruning, release on lock contention), an operation-history UTF-8 truncation regression and `tests/batch-resume-guard.test.cjs`; `node --test tests/*.test.cjs` now runs in CI.
+- Added `tests/unit/BatchWriteOutcomeTest.php` (outcome mapping, typed pre-import refusals, import exceptions staying uncertain, lock setup vs. callback exceptions, review-mode binding, bookkeeping kept outside the write block) and a history regression for pre-write refusals.
 
 ### Documentation
 

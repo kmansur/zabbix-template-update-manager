@@ -195,7 +195,14 @@ window.ZTUMInstallBatchInit = (config, labels) => {
 
 		const payload = await response.json();
 		if (!payload || payload.ok !== true || !payload.result) {
-			throw new Error(payload?.error || labels.request_failed);
+			const error = new Error(payload?.error || labels.request_failed);
+			// Only the server can prove a refusal happened before the import boundary.
+			error.writeNotAttempted = payload?.write_not_attempted === true;
+			throw error;
+		}
+
+		if (payload.batch_state_error === true) {
+			payload.result.batch_state_error = true;
 		}
 
 		return payload.result;
@@ -427,16 +434,33 @@ window.ZTUMInstallBatchInit = (config, labels) => {
 						labels.create_only_validated + ' | ' + validationDetail(result)
 					);
 				}
+
+				if (result.batch_state_error === true) {
+					// Installed and validated, but the persisted plan could not record it.
+					setText('ztum-install-reason-' + uuid, labels.batch_state_unrecorded);
+					for (let pending = index + 1; pending < entries.length; pending++) {
+						setStateText('ztum-install-execution-' + entries[pending][0], labels.not_attempted, 'muted');
+					}
+					notAttempted = entries.length - index - 1;
+					stopped = true;
+					break;
+				}
 			}
 			catch (error) {
 				failed++;
-				uncertain++;
-				stoppedUncertain = true;
 				notAttempted = entries.length - index - 1;
 				const detail = error?.message || labels.request_failed;
-				setStateText('ztum-install-execution-' + uuid, labels.request_failed, 'danger');
+				if (error?.writeNotAttempted === true) {
+					// Proven refusal before the import boundary: not an uncertain write.
+					setStateText('ztum-install-execution-' + uuid, labels.refused_no_write, 'danger');
+				}
+				else {
+					uncertain++;
+					stoppedUncertain = true;
+					setStateText('ztum-install-execution-' + uuid, labels.request_failed, 'danger');
+					setStateText('ztum-install-exec-notice', labels.request_failure_notice, 'danger');
+				}
 				setText('ztum-install-reason-' + uuid, detail);
-				setStateText('ztum-install-exec-notice', labels.request_failure_notice, 'danger');
 
 				for (let pending = index + 1; pending < entries.length; pending++) {
 					setStateText('ztum-install-execution-' + entries[pending][0], labels.not_attempted, 'muted');

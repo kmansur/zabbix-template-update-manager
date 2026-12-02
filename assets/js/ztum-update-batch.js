@@ -299,7 +299,14 @@ window.ZTUMUpdateBatchInit = (config, labels) => {
 
 		const payload = await response.json();
 		if (!payload || payload.ok !== true || !payload.result) {
-			throw new Error(payload?.error || labels.request_failed);
+			const error = new Error(payload?.error || labels.request_failed);
+			// Only the server can prove a refusal happened before the import boundary.
+			error.writeNotAttempted = payload?.write_not_attempted === true;
+			throw error;
+		}
+
+		if (payload.batch_state_error === true) {
+			payload.result.batch_state_error = true;
 		}
 
 		return payload.result;
@@ -633,12 +640,25 @@ window.ZTUMUpdateBatchInit = (config, labels) => {
 					labels.updated
 						+ (version !== '' ? ' (' + version + ')' : '')
 						+ (validation !== '' ? ' [' + validation + ']' : ''));
+
+				if (result.batch_state_error === true) {
+					// The write succeeded but the persisted plan could not record it:
+					// stop here instead of letting the server refuse the next entry.
+					setText('ztum-execution-' + templateId,
+						labels.updated + ' [' + labels.batch_state_unrecorded + ']');
+					for (let pending = index + 1; pending < entries.length; pending++) {
+						setText('ztum-execution-' + entries[pending].templateId, labels.not_attempted);
+					}
+					stopped = true;
+					break;
+				}
 			}
 			catch (error) {
 				failed++;
 				notAttempted = entries.length - index - 1;
 				setText('ztum-execution-' + templateId,
-					labels.request_failed + (error?.message ? ': ' + error.message : ''));
+					(error?.writeNotAttempted === true ? labels.refused_no_write : labels.request_failed)
+						+ (error?.message ? ': ' + error.message : ''));
 
 				for (let pending = index + 1; pending < entries.length; pending++) {
 					setText('ztum-execution-' + entries[pending].templateId, labels.not_attempted);
