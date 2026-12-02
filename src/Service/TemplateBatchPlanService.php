@@ -106,6 +106,9 @@ final class TemplateBatchPlanService {
 				'batch_manual_eligible' => false,
 				'batch_manual_requires_local_overwrite_ack' => false,
 				'reason' => $this->reason($analysis, $readiness),
+				'missing_dependencies' => is_array($readiness['missing_dependencies'] ?? null)
+					? array_values(array_map('strval', $readiness['missing_dependencies']))
+					: [],
 				'backup_prepared' => $prepareBackups && !empty($analysis['backup_verification'])
 			];
 
@@ -148,6 +151,16 @@ final class TemplateBatchPlanService {
 					);
 					$item['manual_evidence_sha256'] = $evidence;
 				}
+				elseif (is_array($preflight) && ($preflight['status'] ?? null) === 'blocked_dependencies') {
+					$item['category'] = 'blocked';
+					$item['reason'] = 'missing_template_dependencies';
+				}
+			}
+
+			if (isset($preflight) && is_array($preflight)
+					&& ($preflight['status'] ?? null) === 'blocked_dependencies'
+					&& is_array($preflight['missing_dependencies'] ?? null)) {
+				$item['missing_dependencies'] = array_values(array_map('strval', $preflight['missing_dependencies']));
 			}
 
 			return $item;
@@ -174,6 +187,7 @@ final class TemplateBatchPlanService {
 				'batch_manual_eligible' => false,
 				'batch_manual_requires_local_overwrite_ack' => false,
 				'reason' => 'analysis_exception',
+				'missing_dependencies' => [],
 				'backup_prepared' => false
 			];
 		}

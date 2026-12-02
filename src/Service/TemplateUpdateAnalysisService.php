@@ -32,6 +32,7 @@ require_once __DIR__.'/TemplateBackupVerificationService.php';
 require_once __DIR__.'/TemplateExportService.php';
 require_once __DIR__.'/TemplateImportCompareService.php';
 require_once __DIR__.'/TemplateDashboardEffectiveStateDiagnostic.php';
+require_once __DIR__.'/TemplateInstallDependencyService.php';
 require_once __DIR__.'/TemplateInventoryService.php';
 require_once __DIR__.'/TemplateHostImpactService.php';
 require_once __DIR__.'/TemplateVersionComparator.php';
@@ -135,6 +136,16 @@ final class TemplateUpdateAnalysisService {
 				? array_values(array_map('strval', $isolated['external_template_names']))
 				: [];
 
+			if (($template['version_status'] ?? null) === 'update_available') {
+				// Template links of the official candidate (including host-prototype links) must
+				// already be installed; Zabbix rejects the whole import otherwise.
+				$data['template_dependencies'] = TemplateInstallDependencyService::analyze(
+					is_array($isolated['template'] ?? null) ? $isolated['template'] : [],
+					(new TemplateRepository())->findAll(),
+					$data['external_template_names']
+				);
+			}
+
 			$compareService = new TemplateImportCompareService();
 			$currentDiff = $compareService->compare($isolated['source']);
 			$data['comparison_summary'] = ImportCompareSummary::summarize($currentDiff);
@@ -188,12 +199,15 @@ final class TemplateUpdateAnalysisService {
 			}
 
 			$data['update_readiness'] = $this->applyUpdatePolicyGate(
-				UpdateReadinessEvaluator::evaluate(
-					$template,
-					$data['historical_baseline'],
-					$data['three_way_analysis'],
-					$data['update_preview'],
-					$data['update_risk']
+				self::applyDependencyGate(
+					UpdateReadinessEvaluator::evaluate(
+						$template,
+						$data['historical_baseline'],
+						$data['three_way_analysis'],
+						$data['update_preview'],
+						$data['update_risk']
+					),
+					$data['template_dependencies']
 				),
 				(string) ($data['update_policy'] ?? 'managed'),
 				$data['policy_error']
@@ -248,13 +262,16 @@ final class TemplateUpdateAnalysisService {
 			))->verifyCurrent($template);
 
 			$analysis['update_readiness'] = $this->applyUpdatePolicyGate(
-				UpdateReadinessEvaluator::evaluate(
-					$template,
-					is_array($analysis['historical_baseline'] ?? null) ? $analysis['historical_baseline'] : null,
-					is_array($analysis['three_way_analysis'] ?? null) ? $analysis['three_way_analysis'] : null,
-					is_array($analysis['update_preview'] ?? null) ? $analysis['update_preview'] : null,
-					is_array($analysis['update_risk'] ?? null) ? $analysis['update_risk'] : null,
-					$analysis['backup_verification']
+				self::applyDependencyGate(
+					UpdateReadinessEvaluator::evaluate(
+						$template,
+						is_array($analysis['historical_baseline'] ?? null) ? $analysis['historical_baseline'] : null,
+						is_array($analysis['three_way_analysis'] ?? null) ? $analysis['three_way_analysis'] : null,
+						is_array($analysis['update_preview'] ?? null) ? $analysis['update_preview'] : null,
+						is_array($analysis['update_risk'] ?? null) ? $analysis['update_risk'] : null,
+						$analysis['backup_verification']
+					),
+					is_array($analysis['template_dependencies'] ?? null) ? $analysis['template_dependencies'] : null
 				),
 				(string) ($analysis['update_policy'] ?? 'managed'),
 				$analysis['policy_error'] ?? null
@@ -269,6 +286,35 @@ final class TemplateUpdateAnalysisService {
 		}
 
 		return $analysis;
+	}
+
+	/**
+	 * Blocks the update before backup/confirmation when the official candidate links
+	 * templates (top-level or host-prototype links) that are not installed locally.
+	 * Missing prerequisites are never installed implicitly; the operator installs them
+	 * through the separate installation flow and prepares the update again.
+	 */
+	public static function applyDependencyGate(array $readiness, ?array $dependencies): array {
+		if ($dependencies === null || !empty($dependencies['complete'])) {
+			return $readiness;
+		}
+
+		$missing = is_array($dependencies['missing'] ?? null)
+			? array_values(array_map('strval', $dependencies['missing']))
+			: [];
+
+		$readiness['status'] = 'blocked_dependencies';
+		$readiness['next_step'] = 'install_dependencies';
+		$readiness['candidate_for_backup'] = false;
+		$readiness['backup_verified'] = false;
+		$readiness['manual_confirmation_required'] = false;
+		$readiness['manual_reasons'] = [];
+		$readiness['write_enabled'] = false;
+		$readiness['review_flags'] = [];
+		$readiness['blockers'] = ['missing_template_dependencies'];
+		$readiness['missing_dependencies'] = $missing;
+
+		return $readiness;
 	}
 
 	private function applyUpdatePolicyGate(array $readiness, string $policy, ?string $policyError): array {
@@ -710,6 +756,7 @@ final class TemplateUpdateAnalysisService {
 			'upstream_source' => null,
 			'source_path' => '',
 			'external_template_names' => [],
+			'template_dependencies' => null,
 			'comparison_summary' => ImportCompareSummary::summarize([]),
 			'content_status' => 'not_available',
 			'comparison_error' => null,

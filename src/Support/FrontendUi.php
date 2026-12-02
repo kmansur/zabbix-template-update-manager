@@ -109,7 +109,9 @@ final class FrontendUi {
 			'update_policy_never' => _('Template is marked Never update'),
 			'update_policy_unavailable' => _('Update policy is unavailable'),
 			'blocked_update_policy' => _('Blocked by update policy'),
-			'allow_updates' => _('Allow updates to continue')
+			'allow_updates' => _('Allow updates to continue'),
+			'install_dependencies' => _('Install the required templates, then prepare the update again'),
+			'template_dependencies_unresolved' => _('Template dependencies could not be verified')
 		];
 
 		if (array_key_exists($code, $labels)) {

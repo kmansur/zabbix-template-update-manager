@@ -271,7 +271,9 @@ $jsLabels = json_encode([
 	'reason_request_failed' => _('Request failed'),
 	'reason_update_policy_never' => _('Template is marked Never update'),
 	'reason_update_policy_unavailable' => _('Update policy is unavailable'),
-	'reason_blocked_update_policy' => _('Blocked by update policy')
+	'reason_blocked_update_policy' => _('Blocked by update policy'),
+	'reason_missing_template_dependencies' => _('Install required templates first'),
+	'reason_template_dependencies_unresolved' => _('Template dependencies could not be verified')
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
 
 $script = 'window.ZTUMUpdateBatchInit('.$jsConfig.', '.$jsLabels.');';

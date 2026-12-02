@@ -1,8 +1,15 @@
 # Project status — community beta validation
 
-Updated: 2026-10-10
+Updated: 2026-12-02
 
 This page separates implemented functionality, automated checks, operator-observed field results and outstanding release gates. It does not declare RC or production readiness.
+
+## 2026-12-02 PDCA — beta.64 candidate preparation
+
+- **Plan:** Fix a field-observed update failure where an official candidate linked templates (via host prototypes) that were not installed: preflight passed, the Super Admin acknowledged the reviewed risks, and Zabbix rejected the import with no write. Also remove the PHP 8.5 `$http_response_header` deprecation.
+- **Do:** The update analysis/preflight now reuses `TemplateInstallDependencyService` and blocks `blocked_dependencies` before backup or confirmation, lists every missing template, fails closed without dependency evidence and binds dependencies into preflight evidence (schema 6). The stream fetch reads headers from `stream_get_meta_data()`. Both changes were merged into `main` (`51555ee`) with regression tests.
+- **Check:** CI, Security and Quality metrics passed on `51555ee`; local lint, guards, all unit tests and Python tests passed. Laboratory (Zabbix 8.0 line, PHP 8.4.28): the stream fetch returned HTTP 200 and refused HTTP 404 without deprecation output, and the operator reported the dependency block working as expected. See [laboratory record](lab-validation-2026-12-02.md).
+- **Act:** Version the changes as the `0.1.0-beta.64` candidate. This tightens update safety semantics, so beta.63 field evidence does not cover it. Tag and publish only after CI is green on the candidate commit and the operator explicitly approves publication.
 
 ## 2026-10-10 PDCA — beta.62 release preparation
 
@@ -13,10 +20,9 @@ This page separates implemented functionality, automated checks, operator-observ
 
 ## Current release
 
-- Latest published laboratory prerelease: `v0.1.0-beta.62` (2026-10-10); `v0.1.0-beta.61` is retained as immutable prior release.
-- Current development VERSION/manifest: `0.1.0-beta.63` (candidate only; not tagged or released; not production-approved).
-- Current VERSION/manifest: `0.1.0-beta.63` (laboratory candidate, not yet tagged or published).
-- Published beta.62 remains immutable until the beta.63 release gates pass.
+- Latest published laboratory prerelease: `v0.1.0-beta.63` (GitHub prerelease published 2026-11-23, tag commit `290e87e`); beta.62 and beta.61 are retained as immutable prior releases.
+- Current development VERSION/manifest: `0.1.0-beta.64` (candidate only; not tagged or released; not production-approved).
+- Published beta.63 remains immutable until the beta.64 release gates pass.
 - Proposed next community-testing milestone: `v0.2.0-beta.1` (**not yet tagged or published**).
 - Main development branch: `main`. Generated official catalog indexes are published through `upstream-index`.
 - Feature freeze: prioritize test evidence, defect fixes and documentation over new features.

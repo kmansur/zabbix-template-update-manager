@@ -69,6 +69,7 @@ $readinessStatusLabels = [
 	'blocked_conflict' => _('Blocked — conflict detected (legacy state)'),
 	'blocked_local_overwrite' => _('Blocked — local customization overwrite risk'),
 	'blocked_update_policy' => _('Blocked — Never update policy'),
+	'blocked_dependencies' => _('Blocked — required templates are not installed'),
 	'review_high' => _('Manual high-risk review required'),
 	'review_medium' => _('Manual review required'),
 	'review_required' => _('Review required — rollback backup required'),
@@ -162,6 +163,7 @@ $readinessTones = [
 	'blocked_conflict' => FrontendUi::DANGER,
 	'blocked_local_overwrite' => FrontendUi::WARNING,
 	'blocked_update_policy' => FrontendUi::WARNING,
+	'blocked_dependencies' => FrontendUi::WARNING,
 	'review_high' => FrontendUi::WARNING,
 	'review_medium' => FrontendUi::WARNING,
 	'review_required' => FrontendUi::WARNING,
@@ -794,6 +796,14 @@ if (is_array($data['update_readiness'])
 			$readinessText = ($data['update_policy'] ?? 'managed') === 'never_update'
 				? _('The update path is intentionally blocked because this template is marked Never update.')
 				: _('The update path is blocked because the persistent update policy cannot be verified safely.');
+			break;
+
+		case 'blocked_dependencies':
+			$missingDependencies = is_array($readiness['missing_dependencies'] ?? null)
+				? array_values(array_map('strval', $readiness['missing_dependencies']))
+				: [];
+			$readinessText = _('The update path is blocked because the official template links templates that are not installed, so Zabbix would reject the import. Install these official templates first, then prepare the update again:')
+				.' '.($missingDependencies !== [] ? implode(', ', $missingDependencies) : '—');
 			break;
 
 		default:

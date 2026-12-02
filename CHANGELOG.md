@@ -15,6 +15,28 @@ All notable changes to Template Update Manager will be documented in this file.
 
 - Added batch repository regressions (abandoned/in-flight pruning, release on lock contention), an operation-history UTF-8 truncation regression and `tests/batch-resume-guard.test.cjs`; `node --test tests/*.test.cjs` now runs in CI.
 
+## [0.1.0-beta.64] - 2026-12-02 (laboratory prerelease candidate)
+
+### Fixed
+
+- The stream-based upstream index fetch (used when cURL is unavailable) no longer references the `$http_response_header` magic variable, which PHP 8.5 deprecates at compile time and which emitted `E_DEPRECATED` on every load of `UpstreamIndexRepository.php`. The HTTP status is now read from `stream_get_meta_data()['wrapper_data']`, which works on every PHP version supported by Zabbix 7.x and 8.x; status, redirect, size-limit and connection-failure behavior is unchanged.
+- Controlled updates now verify, during analysis and fresh preflight, that every template linked by the official candidate (top-level and host-prototype template links) is already installed. Previously such candidates passed preflight, required the operator's confirmation and were only rejected by Zabbix during `configuration.import` (field case: `Azure by HTTP` 7.0-7 → 8.0-7, `Cannot find template "Azure Container Apps by HTTP" for host prototype …`). They are now classified `blocked_dependencies` before any rollback backup or confirmation, the compare, preflight and batch-preparation pages list every missing template, and missing prerequisites are never installed implicitly. Absent dependency evidence fails closed (`template_dependencies_unresolved`), and the required dependency names are bound into update preflight evidence (schema 6).
+
+### Changed
+
+- Update safety semantics are tightened (never relaxed): a missing template-link prerequisite is a new hard blocker that cannot be acknowledged through the reviewed path. Per the release policy this requires a new beta candidate; beta.63 field evidence does not cover it.
+
+### Tests
+
+- Added `tests/unit/PhpRuntimeDeprecationGuardTest.php`, a tokenizer-based guard that fails when module PHP code names the deprecated `$http_response_header` variable.
+- Added `tests/unit/TemplateUpdateDependencyGateTest.php` covering host-prototype dependency detection, the readiness gate, fail-closed preflight (including reviewed mode), evidence binding, the absence of any import call and batch classification for dependency-blocked updates.
+
+## [0.1.0-beta.63] - 2026-10-10 (laboratory prerelease candidate)
+
+### Fixed
+
+The following entries shipped in the published `v0.1.0-beta.63` tag (`290e87e`) but were listed under `[Unreleased]` at tag time; they are recorded here for accuracy.
+
 - Reject malformed historical diagnostic revision entries, fingerprints and paths with explicit validation errors, including NUL and backslash paths, before unsafe Git argument handling or set operations.
 - Correct signed-history regression coverage: a forged truncation flag is rejected, while an actual bounded ancestry window remains a valid non-authoritative diagnostic.
 - Require Ed25519-signed offline bundle manifests, verify them before consuming bundle files, and record verified Git rename transitions for offline historical lookup.
@@ -23,8 +45,6 @@ All notable changes to Template Update Manager will be documented in this file.
 
 - Added per-template upstream vendor-version provenance metadata (`version_commit` / `version_date`) derived from the exact `vendor.version` YAML line, with previous-index reuse and shallow-history fallback.
 - Added an **Upstream updated** date column to the template catalog without introducing per-row runtime network requests.
-
-## [0.1.0-beta.63] - 2026-10-10 (laboratory prerelease candidate)
 
 ### Changed
 
