@@ -9,11 +9,16 @@ All notable changes to Template Update Manager will be documented in this file.
 - Reject malformed historical diagnostic revision entries, fingerprints and paths with explicit validation errors, including NUL and backslash paths, before unsafe Git argument handling or set operations.
 - Correct signed-history regression coverage: a forged truncation flag is rejected, while an actual bounded ancestry window remains a valid non-authoritative diagnostic.
 - Require Ed25519-signed offline bundle manifests, verify them before consuming bundle files, and record verified Git rename transitions for offline historical lookup.
+- The stream-based upstream index fetch (used when cURL is unavailable) no longer references the `$http_response_header` magic variable, which PHP 8.5 deprecates at compile time and which emitted `E_DEPRECATED` on every load of `UpstreamIndexRepository.php`. The HTTP status is now read from `stream_get_meta_data()['wrapper_data']`, which works on every PHP version supported by Zabbix 7.x and 8.x; status, redirect, size-limit and connection-failure behavior is unchanged.
 
 ### Added
 
 - Added per-template upstream vendor-version provenance metadata (`version_commit` / `version_date`) derived from the exact `vendor.version` YAML line, with previous-index reuse and shallow-history fallback.
 - Added an **Upstream updated** date column to the template catalog without introducing per-row runtime network requests.
+
+### Tests
+
+- Added `tests/unit/PhpRuntimeDeprecationGuardTest.php`, a tokenizer-based guard that fails when module PHP code names the deprecated `$http_response_header` variable.
 
 ## [0.1.0-beta.63] - 2026-10-10 (laboratory prerelease candidate)
 

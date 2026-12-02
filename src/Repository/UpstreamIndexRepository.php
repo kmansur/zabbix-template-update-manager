@@ -446,10 +446,22 @@ final class UpstreamIndexRepository {
 			]
 		]);
 
-		$content = @file_get_contents($url, false, $context, 0, self::MAX_INDEX_BYTES + 1);
+		// Read response headers from the stream metadata instead of $http_response_header:
+		// PHP 8.5 deprecates that magic local, and PHP < 8.4 lacks http_get_last_response_headers().
+		$content = false;
+		$responseHeaders = [];
+		$handle = @fopen($url, 'rb', false, $context);
+		if (is_resource($handle)) {
+			$meta = stream_get_meta_data($handle);
+			if (is_array($meta['wrapper_data'] ?? null)) {
+				$responseHeaders = $meta['wrapper_data'];
+			}
+			$content = stream_get_contents($handle, self::MAX_INDEX_BYTES + 1);
+			fclose($handle);
+		}
 		$status = 0;
-		if (isset($http_response_header[0])
-				&& preg_match('#^HTTP/\S+\s+(\d{3})#', (string) $http_response_header[0], $matches) === 1) {
+		if (isset($responseHeaders[0])
+				&& preg_match('#^HTTP/\S+\s+(\d{3})#', (string) $responseHeaders[0], $matches) === 1) {
 			$status = (int) $matches[1];
 		}
 
