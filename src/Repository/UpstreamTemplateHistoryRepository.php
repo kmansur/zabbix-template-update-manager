@@ -4,9 +4,11 @@ namespace Modules\ZabbixTemplateUpdateManager\Repository;
 
 use JsonException;
 use Modules\ZabbixTemplateUpdateManager\Support\ProjectVersion;
+use Modules\ZabbixTemplateUpdateManager\Support\StreamHttpFetch;
 use RuntimeException;
 
 require_once dirname(__DIR__).'/Support/ProjectVersion.php';
+require_once dirname(__DIR__).'/Support/StreamHttpFetch.php';
 require_once __DIR__.'/OfflineBundleRepository.php';
 require_once __DIR__.'/UpstreamIndexRepository.php';
 
@@ -276,8 +278,11 @@ final class UpstreamTemplateHistoryRepository {
 			$tooLarge = false;
 			$options = [
 				CURLOPT_RETURNTRANSFER => false,
-				CURLOPT_FOLLOWLOCATION => true,
-				CURLOPT_MAXREDIRS => 3,
+				// Never follow redirects from the canonical history endpoint; a
+				// redirect target would otherwise receive a server-side request
+				// before the final-host check runs.
+				CURLOPT_FOLLOWLOCATION => false,
+				CURLOPT_MAXREDIRS => 0,
 				CURLOPT_CONNECTTIMEOUT => 3,
 				CURLOPT_TIMEOUT => self::HISTORY_REQUEST_TIMEOUT_SECONDS,
 				CURLOPT_USERAGENT => ProjectVersion::userAgent(),
@@ -329,8 +334,9 @@ final class UpstreamTemplateHistoryRepository {
 			]
 		]);
 
-		$content = @file_get_contents($url, false, $context, 0, self::MAX_RESPONSE_BYTES + 1);
-		if (!is_string($content)) {
+		$response = StreamHttpFetch::get($url, $context, self::MAX_RESPONSE_BYTES);
+		$content = $response['content'];
+		if (!is_string($content) || $response['status'] !== 200) {
 			throw new RuntimeException('Unable to retrieve upstream template history with the PHP stream client.');
 		}
 		if (strlen($content) > self::MAX_RESPONSE_BYTES) {

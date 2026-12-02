@@ -13,11 +13,13 @@ All notable changes to Template Update Manager will be documented in this file.
 - Batch entry outcome classification: a refusal proven to happen before the import boundary (fresh preflight error, evidence mismatch, candidate reconstruction/identity failure, lock setup failure) is now recorded as `failed` instead of `uncertain`, and operation history records `write_performed = false`; import and post-import exceptions stay `uncertain` (fail closed). The batch UI labels these as *Refused before any configuration write*.
 - Batch bookkeeping no longer runs inside the write `try` block: a plan-state persistence error after a successful write can no longer turn a validated update/install into a reported failure. The response flags `batch_state_error` and the browser stops the batch.
 - `BatchOperationRepository::begin()` now refuses a request whose review mode (`manual_override`) differs from the persisted plan entry.
+- Upstream raw-source and history requests no longer follow redirects (cURL `CURLOPT_FOLLOWLOCATION` off, matching the index client), so a redirect target never receives a server-side request before the host check. The no-cURL stream fallback now requires HTTP 200 instead of accepting any body, read through stream metadata (no `$http_response_header`). The canonical `git.zabbix.com` and `raw.githubusercontent.com` endpoints were confirmed to answer 200 directly.
 
 ### Tests
 
 - Added batch repository regressions (abandoned/in-flight pruning, release on lock contention), an operation-history UTF-8 truncation regression and `tests/batch-resume-guard.test.cjs`; `node --test tests/*.test.cjs` now runs in CI.
 - Added `tests/unit/BatchWriteOutcomeTest.php` (outcome mapping, typed pre-import refusals, import exceptions staying uncertain, lock setup vs. callback exceptions, review-mode binding, bookkeeping kept outside the write block) and a history regression for pre-write refusals.
+- Added `tests/unit/StreamHttpFetchTest.php` (local server: 200 returned, 302 not followed, 404 never 200, bounded read) and redirect-policy assertions for the source/history repositories; Python index fixtures now write raw bytes so they are platform-portable.
 
 ### Documentation
 

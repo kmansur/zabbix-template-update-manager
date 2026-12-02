@@ -247,9 +247,8 @@ Security constraints:
 - strict path validation including explicit rejection of `.` and `..` segments;
 - commit IDs must be exactly 40 hexadecimal characters;
 - TLS peer/hostname verification;
-- HTTPS-only redirect policy when cURL supports protocol restriction;
-- maximum three redirects;
-- effective redirect destination must still be `git.zabbix.com`;
+- redirects are never followed (cURL and stream fallback); any non-200 response, including 3xx, fails closed;
+- the effective URL host must still equal the requested canonical host (defense in depth);
 - 10 MiB response limit;
 - short connection/request timeouts.
 
@@ -279,7 +278,7 @@ Repository guarantees:
 - maximum 75 path commits per lookup;
 - maximum 2 MiB JSON response per page;
 - TLS verification;
-- canonical-host redirect validation;
+- redirects never followed; only HTTP 200 accepted, plus canonical-host validation;
 - strict JSON response validation;
 - every returned commit ID must be a full 40-character hash;
 - pagination cursors must advance monotonically.
