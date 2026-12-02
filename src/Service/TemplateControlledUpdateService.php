@@ -2,10 +2,12 @@
 
 namespace Modules\ZabbixTemplateUpdateManager\Service;
 
+use Modules\ZabbixTemplateUpdateManager\Exception\WriteNotAttemptedException;
 use Modules\ZabbixTemplateUpdateManager\Repository\TemplateUpdatePolicyRepository;
 use RuntimeException;
 use Throwable;
 
+require_once dirname(__DIR__).'/Exception/WriteNotAttemptedException.php';
 require_once dirname(__DIR__).'/Repository/TemplateUpdatePolicyRepository.php';
 require_once __DIR__.'/TemplateConfigurationImportService.php';
 require_once __DIR__.'/TemplatePostUpdateValidationService.php';
@@ -20,6 +22,8 @@ require_once __DIR__.'/TemplateUpdatePreflightService.php';
  * rejects stale evidence before building/importing the candidate.
  */
 final class TemplateControlledUpdateService {
+
+	private const READY_TO_IMPORT = '__ready_to_import';
 
 	private $preflightRunner;
 	private $candidateBuilder;
@@ -56,6 +60,88 @@ final class TemplateControlledUpdateService {
 		bool $manualOverride = false,
 		bool $localOverwriteConfirmed = true,
 		bool $conflictsConfirmed = false
+	): array {
+		// Everything before the import is a refusal with no configuration write.
+		// Typing it lets batch callers distinguish a safe stop from an uncertain write.
+		try {
+			$prepared = $this->prepareWrite(
+				$templateId,
+				$expectedEvidenceSha256,
+				$manualOverride,
+				$localOverwriteConfirmed,
+				$conflictsConfirmed
+			);
+		}
+		catch (Throwable $exception) {
+			throw WriteNotAttemptedException::wrap($exception);
+		}
+
+		if (($prepared['status'] ?? null) !== self::READY_TO_IMPORT) {
+			return $prepared;
+		}
+
+		$templateId = (string) $prepared['template_id'];
+		$preflight = $prepared['preflight'];
+		$candidate = $prepared['candidate'];
+		$freshEvidence = (string) $prepared['fresh_evidence'];
+
+		($this->importer)($candidate);
+
+		try {
+			$validation = ($this->validator)($templateId, $candidate);
+			if (!is_array($validation)) {
+				throw new RuntimeException('Post-update validation returned an invalid result.');
+			}
+		}
+		catch (Throwable $exception) {
+			error_log(sprintf(
+				'[Zabbix Template Update Manager] Post-update validation failed after import for template %s: %s',
+				$templateId,
+				$exception->getMessage()
+			));
+			$validation = [
+				'status' => 'validation_error',
+				'valid' => false,
+				'reasons' => ['validation_exception'],
+				'expected_version' => (string) ($candidate['vendor_version'] ?? ''),
+				'installed_version' => '',
+				'content_status' => 'not_available',
+				'remaining_changes' => -1
+			];
+		}
+
+		return [
+			'status' => !empty($validation['valid']) ? 'updated' : 'validation_failed',
+			'write_performed' => true,
+			'reason' => !empty($validation['valid']) ? null : 'post_update_validation_failed',
+			'preflight_status' => 'passed',
+			'preflight_evidence_sha256' => $freshEvidence,
+			'manual_override' => !empty($preflight['manual_override']),
+			'manual_reasons' => is_array($preflight['manual_reasons'] ?? null) ? $preflight['manual_reasons'] : [],
+			'rollback_sha256' => (string) ($preflight['rollback']['sha256'] ?? ''),
+			'candidate' => [
+				'commit' => (string) ($candidate['commit'] ?? ''),
+				'path' => (string) ($candidate['path'] ?? ''),
+				'source_sha256' => (string) ($candidate['source_sha256'] ?? ''),
+				'content_sha256' => (string) ($candidate['content_sha256'] ?? ''),
+				'uuid' => (string) ($candidate['uuid'] ?? ''),
+				'vendor_version' => (string) ($candidate['vendor_version'] ?? ''),
+				'import_sha256' => (string) ($candidate['import_sha256'] ?? '')
+			],
+			'validation' => $validation
+		];
+	}
+
+	/**
+	 * Fresh preflight, evidence, policy and candidate checks. Runs strictly before
+	 * the import boundary and never writes Zabbix configuration.
+	 */
+	private function prepareWrite(
+		string $templateId,
+		string $expectedEvidenceSha256,
+		bool $manualOverride,
+		bool $localOverwriteConfirmed,
+		bool $conflictsConfirmed
 	): array {
 		$templateId = trim($templateId);
 		$expectedEvidenceSha256 = strtolower(trim($expectedEvidenceSha256));
@@ -165,50 +251,12 @@ final class TemplateControlledUpdateService {
 
 		$this->assertCandidateMatchesPreflight($candidate, $preflight);
 
-		($this->importer)($candidate);
-
-		try {
-			$validation = ($this->validator)($templateId, $candidate);
-			if (!is_array($validation)) {
-				throw new RuntimeException('Post-update validation returned an invalid result.');
-			}
-		}
-		catch (Throwable $exception) {
-			error_log(sprintf(
-				'[Zabbix Template Update Manager] Post-update validation failed after import for template %s: %s',
-				$templateId,
-				$exception->getMessage()
-			));
-			$validation = [
-				'status' => 'validation_error',
-				'valid' => false,
-				'reasons' => ['validation_exception'],
-				'expected_version' => (string) ($candidate['vendor_version'] ?? ''),
-				'installed_version' => '',
-				'content_status' => 'not_available',
-				'remaining_changes' => -1
-			];
-		}
-
 		return [
-			'status' => !empty($validation['valid']) ? 'updated' : 'validation_failed',
-			'write_performed' => true,
-			'reason' => !empty($validation['valid']) ? null : 'post_update_validation_failed',
-			'preflight_status' => 'passed',
-			'preflight_evidence_sha256' => $freshEvidence,
-			'manual_override' => !empty($preflight['manual_override']),
-			'manual_reasons' => is_array($preflight['manual_reasons'] ?? null) ? $preflight['manual_reasons'] : [],
-			'rollback_sha256' => (string) ($preflight['rollback']['sha256'] ?? ''),
-			'candidate' => [
-				'commit' => (string) ($candidate['commit'] ?? ''),
-				'path' => (string) ($candidate['path'] ?? ''),
-				'source_sha256' => (string) ($candidate['source_sha256'] ?? ''),
-				'content_sha256' => (string) ($candidate['content_sha256'] ?? ''),
-				'uuid' => (string) ($candidate['uuid'] ?? ''),
-				'vendor_version' => (string) ($candidate['vendor_version'] ?? ''),
-				'import_sha256' => (string) ($candidate['import_sha256'] ?? '')
-			],
-			'validation' => $validation
+			'status' => self::READY_TO_IMPORT,
+			'template_id' => $templateId,
+			'preflight' => $preflight,
+			'candidate' => $candidate,
+			'fresh_evidence' => $freshEvidence
 		];
 	}
 

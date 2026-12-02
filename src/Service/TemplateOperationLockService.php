@@ -4,10 +4,13 @@ namespace Modules\ZabbixTemplateUpdateManager\Service;
 
 use Modules\ZabbixTemplateUpdateManager\Exception\LockContendedException;
 use Modules\ZabbixTemplateUpdateManager\Exception\RuntimeStorageException;
+use Modules\ZabbixTemplateUpdateManager\Exception\WriteNotAttemptedException;
+use Throwable;
 use RuntimeException;
 
 require_once dirname(__DIR__).'/Exception/LockContendedException.php';
 require_once dirname(__DIR__).'/Exception/RuntimeStorageException.php';
+require_once dirname(__DIR__).'/Exception/WriteNotAttemptedException.php';
 
 final class TemplateOperationLockService {
 
@@ -40,6 +43,25 @@ final class TemplateOperationLockService {
 	 * per-template so update, installation and rollback cannot race each other.
 	 */
 	public function run(string $operation, string $subject, callable $callback) {
+		$callbackStarted = false;
+
+		try {
+			return $this->runLocked($operation, $subject, static function () use ($callback, &$callbackStarted) {
+				$callbackStarted = true;
+				return $callback();
+			});
+		}
+		catch (Throwable $exception) {
+			// Failures while validating/acquiring the lock happen before the callback
+			// (and therefore before any write). Callback exceptions pass through unchanged.
+			if (!$callbackStarted) {
+				throw WriteNotAttemptedException::wrap($exception);
+			}
+			throw $exception;
+		}
+	}
+
+	private function runLocked(string $operation, string $subject, callable $callback) {
 		$operation = trim($operation);
 		$subject = trim($subject);
 

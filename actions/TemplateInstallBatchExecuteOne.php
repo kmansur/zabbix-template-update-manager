@@ -10,6 +10,7 @@ use Modules\ZabbixTemplateUpdateManager\Exception\ZtumException;
 use Modules\ZabbixTemplateUpdateManager\Service\TemplateControlledInstallService;
 use Modules\ZabbixTemplateUpdateManager\Service\TemplateOperationLockService;
 use Modules\ZabbixTemplateUpdateManager\Service\TemplateOperationHistoryService;
+use Modules\ZabbixTemplateUpdateManager\Support\BatchWriteOutcome;
 use Throwable;
 
 require_once dirname(__DIR__).'/src/Exception/ZtumException.php';
@@ -17,6 +18,7 @@ require_once dirname(__DIR__).'/src/Repository/BatchOperationRepository.php';
 require_once dirname(__DIR__).'/src/Service/TemplateControlledInstallService.php';
 require_once dirname(__DIR__).'/src/Service/TemplateOperationLockService.php';
 require_once dirname(__DIR__).'/src/Service/TemplateOperationHistoryService.php';
+require_once dirname(__DIR__).'/src/Support/BatchWriteOutcome.php';
 
 class TemplateInstallBatchExecuteOne extends CController {
 
@@ -64,59 +66,78 @@ class TemplateInstallBatchExecuteOne extends CController {
 		$output = ['ok' => false, 'result' => null, 'error_code' => null, 'error' => null];
 
 		$operationException = null;
+		$result = null;
+		$subject = 'uuid-'.$uuid;
 
 		$batchRepo = new BatchOperationRepository();
 		$batchStarted = false;
 
+		// Phase 1: claim the persisted entry and run the controlled write.
+		// Batch bookkeeping is deliberately outside this try so a state-store
+		// failure after a successful write can never be reported as a failed write.
 		try {
 			$evidence = (string) $this->getInput('evidence_sha256');
-			$batchRepo->begin($operationId, 'uuid-'.$uuid, $evidence, 'install', (string) (CWebUser::$data['userid'] ?? ''));
+			$batchRepo->begin($operationId, $subject, $evidence, 'install', (string) (CWebUser::$data['userid'] ?? ''), false);
 			$batchStarted = true;
 			$result = (new TemplateOperationLockService())->run(
 				'install',
-				'uuid-'.$uuid,
+				$subject,
 				static fn(): array => (new TemplateControlledInstallService())->execute($uuid, $evidence)
 			);
-
-			$output['result'] = $result;
-			$terminal = ($result['status'] ?? null) === 'installed' ? 'succeeded'
-				: (($result['write_outcome'] ?? null) === 'uncertain' || !empty($result['write_performed']) ? 'uncertain' : 'failed');
-			$batchRepo->finish($operationId, 'uuid-'.$uuid, $terminal, (string) ($result['status'] ?? ''), null);
-			$output['ok'] = true;
 		}
 		catch (Throwable $exception) {
-			$output['ok'] = false;
 			$operationException = $exception;
 			error_log(sprintf(
-				'[Zabbix Template Update Manager] Request-bounded batch install failed for UUID %s: %s',
-				$uuid,
+				'[Zabbix Template Update Manager] Request-bounded batch install failed for %s: %s',
+				$subject,
 				$exception->getMessage()
 			));
+		}
 
-			$output['error_code'] = $exception instanceof ZtumException
-				? $exception->getMachineCode()
-				: 'unexpected_error';
-			if ($batchStarted) {
-				try {
-					if ($output['error_code'] === 'lock_contended') {
-						// Lock contention happens before preflight/import: no write was attempted,
-						// so the entry returns to pending and the same plan can be resumed.
-						$batchRepo->release($operationId, 'uuid-'.$uuid);
-					}
-					else {
-						$batchRepo->finish($operationId, 'uuid-'.$uuid, 'uncertain', null, $output['error_code']);
-					}
+		// Phase 2: record the outcome in the persisted plan.
+		if ($batchStarted) {
+			$outcome = $operationException === null
+				? BatchWriteOutcome::forResult(is_array($result) ? $result : null, 'installed')
+				: BatchWriteOutcome::forException($operationException);
+			$errorCode = $operationException instanceof ZtumException
+				? $operationException->getMachineCode()
+				: ($operationException !== null ? 'unexpected_error' : null);
+
+			try {
+				if ($outcome === BatchWriteOutcome::RELEASE) {
+					// Lock contention happens before preflight/import: no write was attempted,
+					// so the entry returns to pending and the same plan can be resumed.
+					$batchRepo->release($operationId, $subject);
 				}
-				catch (Throwable $batchException) {
-					error_log('[Zabbix Template Update Manager] Unable to finalize persisted install batch state: '.$batchException->getMessage());
+				else {
+					$batchRepo->finish(
+						$operationId,
+						$subject,
+						$outcome,
+						is_array($result) ? (string) ($result['status'] ?? '') : null,
+						$errorCode
+					);
 				}
 			}
+			catch (Throwable $batchException) {
+				// The entry stays running, so begin() refuses later entries (fail closed).
+				$output['batch_state_error'] = true;
+				error_log('[Zabbix Template Update Manager] Unable to finalize persisted install batch state: '.$batchException->getMessage());
+			}
+		}
 
-			$output['error'] = $exception->getMessage() !== ''
-				? $exception->getMessage()
-				: _(
-					'Unable to complete this controlled installation request. Inspect the local template state before retrying.'
-				);
+		if ($operationException === null) {
+			$output['ok'] = true;
+			$output['result'] = $result;
+		}
+		else {
+			$output['error_code'] = $operationException instanceof ZtumException
+				? $operationException->getMachineCode()
+				: 'unexpected_error';
+			$output['write_not_attempted'] = BatchWriteOutcome::forException($operationException) !== BatchWriteOutcome::UNCERTAIN;
+			$output['error'] = $operationException->getMessage() !== ''
+				? $operationException->getMessage()
+				: _('Unable to complete this controlled installation request. Inspect the local template state before retrying.');
 		}
 
 		(new TemplateOperationHistoryService())->recordBestEffort(

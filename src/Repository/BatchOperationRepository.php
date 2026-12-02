@@ -99,8 +99,8 @@ final class BatchOperationRepository {
 		return $this->validate($data, $id);
 	}
 
-	public function begin(string $id, string $subject, string $evidence, string $expectedType, string $actorUserId): array {
-		return $this->mutate($id, function (array $state) use ($subject, $evidence, $expectedType, $actorUserId): array {
+	public function begin(string $id, string $subject, string $evidence, string $expectedType, string $actorUserId, ?bool $manualOverride = null): array {
+		return $this->mutate($id, function (array $state) use ($subject, $evidence, $expectedType, $actorUserId, $manualOverride): array {
 			if (($state['status'] ?? null) === 'abandoned') {
 				throw new RuntimeException('Batch operation was abandoned and cannot be resumed; prepare a new batch.');
 			}
@@ -125,6 +125,11 @@ final class BatchOperationRepository {
 			}
 			if (!hash_equals((string) $entry['evidence_sha256'], strtolower(trim($evidence)))) {
 				throw new RuntimeException('Batch entry evidence does not match the persisted plan.');
+			}
+			// The reviewed path is bound into preflight evidence too; this keeps the
+			// persisted plan itself from being executed with a different write mode.
+			if ($manualOverride !== null && (bool) ($entry['manual_override'] ?? false) !== $manualOverride) {
+				throw new RuntimeException('Batch entry review mode does not match the persisted plan.');
 			}
 
 			$state['entries'][$index]['state'] = 'running';

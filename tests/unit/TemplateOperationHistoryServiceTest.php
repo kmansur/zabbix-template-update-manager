@@ -39,8 +39,18 @@ try {
 	assertHistoryService(null, $error['write_performed'], 'Unknown write outcome must remain unknown rather than be guessed false.');
 	assertHistoryService(false, str_contains($error['detail'], "\n"), 'History detail must be single-line sanitized.');
 
+	$refused = $service->record(
+		'update',
+		'template-124',
+		null,
+		new \Modules\ZabbixTemplateUpdateManager\Exception\WriteNotAttemptedException('preflight_error', 'Refused before import.'),
+		'42'
+	);
+	assertHistoryService('error', $refused['status'], 'A pre-write refusal is still an error entry.');
+	assertHistoryService(false, $refused['write_performed'], 'A proven pre-write refusal must record write_performed=false.');
+
 	$recent = $repository->recent(10);
-	assertHistoryService(2, count($recent), 'Two history records must be persisted.');
+	assertHistoryService(3, count($recent), 'Three history records must be persisted.');
 }
 finally {
 	foreach (glob($dir.'/*') ?: [] as $file) {

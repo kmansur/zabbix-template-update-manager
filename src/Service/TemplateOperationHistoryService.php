@@ -2,9 +2,11 @@
 
 namespace Modules\ZabbixTemplateUpdateManager\Service;
 
+use Modules\ZabbixTemplateUpdateManager\Exception\WriteNotAttemptedException;
 use Modules\ZabbixTemplateUpdateManager\Repository\TemplateOperationHistoryRepository;
 use Throwable;
 
+require_once dirname(__DIR__).'/Exception/WriteNotAttemptedException.php';
 require_once dirname(__DIR__).'/Repository/TemplateOperationHistoryRepository.php';
 
 /**
@@ -39,6 +41,10 @@ final class TemplateOperationHistoryService {
 		$writePerformed = null;
 		if (is_array($result) && array_key_exists('write_performed', $result)) {
 			$writePerformed = (bool) $result['write_performed'];
+		}
+		elseif ($exception instanceof WriteNotAttemptedException) {
+			// Proven refusal before the import boundary; other exceptions stay unknown (null).
+			$writePerformed = false;
 		}
 
 		$detail = '';

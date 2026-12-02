@@ -149,6 +149,23 @@ An exception from `configuration.import` can occur before, during or after the u
 
 The UI instructs the administrator to inspect the current template state before taking further action. Automatic retry is forbidden.
 
+## Batch entry outcome classification
+
+Request-bounded batch execution records one persisted state per entry. The state is derived only from evidence the server can prove:
+
+| Situation | Persisted entry state | Meaning |
+|---|---|---|
+| Global lock already held | returned to `pending` | Nothing ran; the same plan can be resumed. |
+| Refusal before the import boundary (preflight error, evidence mismatch, candidate reconstruction or identity failure, lock setup failure) | `failed` | Proven no configuration write. Raised as `WriteNotAttemptedException`; history records `write_performed = false`. |
+| Validated write | `succeeded` | Post-import validation passed. |
+| Exception from `configuration.import`, post-import validation failure, or any unclassified exception | `uncertain` | A write may have happened; manual inspection required. |
+
+Only code that runs strictly before the import boundary may raise `WriteNotAttemptedException`; any other exception stays `uncertain` (fail closed). Both `failed` and `uncertain` stop the batch, and neither is retried automatically.
+
+Persisting the outcome happens after, and outside, the write request. If the plan state cannot be recorded after a successful write, the response still reports the write result, flags `batch_state_error`, and the browser stops the batch. The entry stays `running`, so the server also refuses later entries.
+
+`begin()` additionally requires the request's review mode (`manual_override`) to match the persisted plan entry. The reviewed mode is also bound into preflight evidence.
+
 ## Rollback artifact retention
 
 The verified rollback artifact used as an update prerequisite is retained after the update. It is not deleted or replaced automatically.
