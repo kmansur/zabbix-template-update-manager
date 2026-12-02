@@ -12,6 +12,8 @@ It does not modify Zabbix core files and is not an official Zabbix LLC product.
 
 Latest published laboratory prerelease: **v0.1.0-beta.63** (2026-10-10).
 
+Current candidate on `main`: **0.1.0-beta.64** (not tagged or published). It blocks updates whose official candidate links templates that are not installed, before backup or confirmation, and removes a PHP 8.5 deprecation. See the [beta.64 notes](docs/releases/v0.1.0-beta.64-notes.md).
+
 This version is intended for **laboratory testing**.
 
 **Validation update (2026-10-10):** Zabbix 7.0.31 has partial controlled-update/install/rollback field evidence, and a Zabbix 8.0 RC1 laboratory reviewed batch reported 4 updated/validated templates with 0 linked hosts. Zabbix 8 code upgrade/rollback and two negative backup-integrity tests passed; interrupted HTTP imports, activation-failure injection, offline/serialization, and remaining negative-security checks remain open. PR #114 was merged to harden upstream-index publication, but a successful post-merge index refresh is not yet confirmed. **`v0.2.0-beta.1` is a proposed future community beta, not a published or approved release.** See [current project status](docs/project-status.md), [compatibility](docs/compatibility.md) and [production readiness](docs/production-readiness.md).
@@ -253,21 +255,18 @@ After reviewing and pinning the source revision, a root administrator can run `s
 
 ## Manual installation for laboratory testing
 
-Clone the current laboratory branch and record the exact commit used:
+Clone the repository and record the exact commit used. Use the published prerelease tag for reproducible field evidence; use `main` only to test the current candidate:
 
 ```bash
 git clone https://github.com/kmansur/zabbix-template-update-manager.git
 cd zabbix-template-update-manager
-git switch fix/installer-runtime-hardening
+git switch --detach v0.1.0-beta.63   # published prerelease
+# or: git switch main                 # current candidate (0.1.0-beta.64)
 cat VERSION
 git rev-parse HEAD
 ```
 
-Expected `VERSION` for this laboratory candidate:
-
-```text
-0.1.0-beta.63
-```
+Expected `VERSION`: `0.1.0-beta.63` for the published tag, `0.1.0-beta.64` for the current `main` candidate.
 
 Zabbix frontend modules are installed as one directory under the frontend `modules` directory. The package-specific path can vary, so locate it first rather than assuming a path:
 
@@ -282,7 +281,7 @@ Do not copy the full Git checkout into the web-served modules directory. Use `su
 Administration → General → Modules → Scan directory
 ```
 
-Confirm version **0.1.0-beta.63**, enable the module and open:
+Confirm the version you checked out, enable the module and open:
 
 ```text
 Data collection → Template updates
