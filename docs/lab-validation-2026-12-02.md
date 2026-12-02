@@ -7,6 +7,8 @@ Code under test: integrated `main` at `51555ee`
 `install.sh --reinstall` while `VERSION` was still `0.1.0-beta.63`. The same code was
 then versioned as the `0.1.0-beta.64` candidate without functional changes.
 
+The published `v0.1.0-beta.64` tag (`9faa223`) differs from `51555ee` only in version metadata and documentation; module code under `src/`, `actions/`, `views/` and `assets/` is identical.
+
 Environment reported by the operator: Zabbix 8.0 line laboratory frontend (exact minor
 version not recorded), PHP CLI 8.4.28.
 

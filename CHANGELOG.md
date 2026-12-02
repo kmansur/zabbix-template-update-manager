@@ -15,7 +15,11 @@ All notable changes to Template Update Manager will be documented in this file.
 
 - Added batch repository regressions (abandoned/in-flight pruning, release on lock contention), an operation-history UTF-8 truncation regression and `tests/batch-resume-guard.test.cjs`; `node --test tests/*.test.cjs` now runs in CI.
 
-## [0.1.0-beta.64] - 2026-12-02 (laboratory prerelease candidate)
+### Documentation
+
+- Record `v0.1.0-beta.64` as the published laboratory prerelease with its tag commit and archive SHA-256 values, pin the laboratory test plan to beta.64 and add the missing template-link prerequisite regression (section 5I) to its exit criteria.
+
+## [0.1.0-beta.64] - 2026-12-02 (laboratory prerelease)
 
 ### Fixed
 

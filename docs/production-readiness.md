@@ -1,8 +1,8 @@
 # Production readiness
 
-Updated: 2026-12-02 (beta.64 candidate)
+Updated: 2026-12-02 (beta.64 published)
 
-**Current decision: not production-ready.** The published laboratory prerelease is `v0.1.0-beta.63` (2026-10-10), still **not production-ready**. `0.1.0-beta.64` is the current untagged candidate on `main`: it adds a hard pre-confirmation block for missing template-link prerequisites and a PHP 8.5 compatibility fix ([laboratory record](lab-validation-2026-12-02.md)). `v0.2.0-beta.1` is a proposed community-testing milestone only; it has not been validated, tagged or published.
+**Current decision: not production-ready.** The published laboratory prerelease is `v0.1.0-beta.64` (2026-12-02), still **not production-ready**. Beta.64 adds a hard pre-confirmation block for missing template-link prerequisites and a PHP 8.5 compatibility fix ([laboratory record](lab-validation-2026-12-02.md)). `v0.2.0-beta.1` is a proposed community-testing milestone only; it has not been validated, tagged or published.
 
 Readiness comprises four independent gates: implementation, automated verification, real field validation, and immutable release artifacts/documentation. No percentage for implementation can substitute for a controlled failure-recovery test.
 

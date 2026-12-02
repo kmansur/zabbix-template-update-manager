@@ -1,4 +1,4 @@
-# Laboratory test plan — 0.1.0-beta.61
+# Laboratory test plan — 0.1.0-beta.64
 
 ## Release state
 
@@ -13,7 +13,9 @@ Status at publication:
 
 Use the exact prerelease tag when a public beta has been published. During internal laboratory work before that tag exists, record the exact `main` commit used so the test can be reproduced.
 
-Beta.61 is the current field-test candidate. Zabbix 7.0.31 has already confirmed the read-only catalog/UI path, policy lifecycle, operation-history persistence, historical BASE resolution, three-way analysis, reviewed controlled update, controlled install, rollback/recovery backup, post-write validation and successful reviewed multi-template batch execution. Remaining Zabbix 7 work is concentrated in stop-on-first-failure, resilience/offline/serialization and negative-security paths before repeating the required matrix on Zabbix 8.x.
+Beta.64 (published 2026-12-02) is the current field-test candidate. It tightens update safety semantics: an update whose official candidate links templates that are not installed is now a hard pre-confirmation block. Under the release policy's security-semantics freeze, earlier field evidence does not transfer automatically and the affected matrix must be repeated on beta.64.
+
+Historical context (beta.61): Zabbix 7.0.31 confirmed the read-only catalog/UI path, policy lifecycle, operation-history persistence, historical BASE resolution, three-way analysis, reviewed controlled update, controlled install, rollback/recovery backup, post-write validation and successful reviewed multi-template batch execution. Use it to prioritize, not as beta.64 evidence. Remaining work is concentrated in stop-on-first-failure, resilience/offline/serialization and negative-security paths, the new dependency block, and the full matrix on Zabbix 8.x.
 
 ## Safety assumptions
 
@@ -23,22 +25,22 @@ For the first write-path pass, select only a small number (2–3) of official te
 
 Do not begin with a business-critical template or host. Medium impact remains manual unless the risk analyzer explicitly marks the exact known change class `standard_path_eligible`. Known conflict/local-overwrite and medium/high technical-risk candidates may use the explicit reviewed path only after complete identity/coverage evidence, verified rollback protection, fresh reviewed preflight and one explicit acknowledgement. Unknown/unresolved identity, provenance, integrity, security and uncertain-write conditions remain hard blocked.
 
-## 0. Pin the immutable beta.61 artifact and capture environment evidence
+## 0. Pin the immutable beta.64 artifact and capture environment evidence
 
-Use the formal prerelease artifact, not a moving `main` checkout, for the remaining beta.61 field matrix.
+Use the formal prerelease artifact, not a moving `main` checkout, for the remaining beta.64 field matrix.
 
 Release identity:
 
 ```text
-Tag:        v0.1.0-beta.61
-Tag commit: 59254a61f87e93fb8f897c949ba0ea43d0d77b25
-Tar SHA-256: 129e69e9dbf151f774e46549d9512769411d769219ac73425b9cdd8bd04904d4
-ZIP SHA-256: 39e647d1c0405bb655293e0038c050695e7a64c13d092f03bcbbcd97068ab3bd
+Tag:        v0.1.0-beta.64
+Tag commit: 9faa223b9cede545807edd6dd8c2ecbf0de7e472
+Tar SHA-256: 47af1e292c21d6ac3dbd3ed0fc072461378b8dd01f616fc58b9ee21041abe44c
+ZIP SHA-256: 005ab893f037b6527f7d25003d8e2e0c900a883befcda8958497265c943e7292
 
 The published `SHA256SUMS` asset remains the canonical checksum source. The values above are pinned here so the field plan itself contains no moving release placeholder.
 ```
 
-Verify the downloaded archive against the published `SHA256SUMS` before installation. Do not substitute a later `main` snapshot and still record the run as beta.61 evidence.
+Verify the downloaded archive against the published `SHA256SUMS` before installation. Do not substitute a later `main` snapshot and still record the run as beta.64 evidence.
 
 After installation, capture the environment with the read-only helper from a maintenance checkout:
 
@@ -47,13 +49,13 @@ bash tools/ztum-field-evidence.sh \
   --module-dir /usr/share/zabbix/modules/zabbix-template-update-manager \
   --browser "Chrome/Chromium <version>" \
   --theme "dark" \
-  --artifact /path/to/zabbix-template-update-manager-0.1.0-beta.61.tar.gz \
-  > /tmp/ztum-beta61-field-evidence.md
+  --artifact /path/to/zabbix-template-update-manager-0.1.0-beta.64.tar.gz \
+  > /tmp/ztum-beta64-field-evidence.md
 ```
 
 Run it once per theme/browser pass when operator metadata changes. The helper performs no Zabbix configuration write and intentionally excludes IP addresses, database host/name/user/password, secrets, tokens, configuration contents and log contents. Review the generated Markdown before posting it publicly because filesystem paths and local runtime account names are still operational metadata.
 
-The helper may come from a later maintenance checkout; the **module under test must remain the immutable beta.61 release artifact**.
+The helper may come from a later maintenance checkout; the **module under test must remain the immutable beta.64 release artifact**.
 
 ## 1. Confirm frontend module and backup directory
 
@@ -87,19 +89,19 @@ Expected artifact permissions: template directories `0700`, YAML/JSON files `060
 ```bash
 git clone https://github.com/kmansur/zabbix-template-update-manager.git
 cd zabbix-template-update-manager
-git checkout v0.1.0-beta.61
+git checkout v0.1.0-beta.64
 cat VERSION
 git rev-parse HEAD
 test "$(git rev-parse HEAD)" = "59254a61f87e93fb8f897c949ba0ea43d0d77b25"
 ```
 
-Record the exact project version and commit before starting the test. Do not substitute `main` or another branch for beta.61 evidence. Install the complete module directory below the Zabbix frontend `modules` directory, then run:
+Record the exact project version and commit before starting the test. Do not substitute `main` or another branch for beta.64 evidence. Install the complete module directory below the Zabbix frontend `modules` directory, then run:
 
 ```text
 Administration → General → Modules → Scan directory
 ```
 
-Confirm `0.1.0-beta.61`, enable the module and open:
+Confirm `0.1.0-beta.64`, enable the module and open:
 
 ```text
 Data collection → Template updates
@@ -174,7 +176,7 @@ The filter layout must visually follow the native Zabbix Templates list pattern:
 
 ## 2D. Request-bounded update regression
 
-For the first beta.61 write-path test, prepare several update candidates but keep the Ready subset small enough to inspect easily.
+For the first beta.64 write-path test, prepare several update candidates but keep the Ready subset small enough to inspect easily.
 
 Expected behavior after confirmation:
 
@@ -390,7 +392,7 @@ Expected behavior:
 - a long historical scan may show `history_scan_pending` / continuation progress and issue several bounded requests for the same template before final classification;
 - no single historical continuation request should approach the previous ~30-second gateway failure window;
 - if an HTTP failure still occurs, the Reason should include elapsed time and gateway identity such as `server=cloudflare` / `cf-ray=...` when exposed by the response;
-- if a real 504 still occurs on beta.61, capture that reason plus frontend/PHP logs; it is then an infrastructure/transport failure rather than the expected historical continuation path;
+- if a real 504 still occurs on beta.64, capture that reason plus frontend/PHP logs; it is then an infrastructure/transport failure rather than the expected historical continuation path;
 - preparation continuation/retry must never call `configuration.import`.
 
 ## 5B. Manual-review continuation regression
@@ -496,6 +498,22 @@ Expected behavior:
 - any external template names discovered from the official source are bound into fresh preflight evidence;
 - immutable candidate reconstruction immediately before import must produce exactly the same external dependency-name set or fail closed before the write;
 - `Select all eligible (N)` always shows the current eligible reviewed count, and after completed preparation with N=0 the control is disabled rather than looking actionable.
+
+## 5I. Missing template-link prerequisite block (new in beta.64)
+
+Use an official template whose candidate links templates that are not installed, for example `Azure by HTTP` 8.0-x, which links `Azure Container Apps by HTTP` through a discovery-rule host prototype. Record the rollback backup count first:
+
+```bash
+sudo ls -1 /var/lib/zabbix-template-update-manager/backups | wc -l
+```
+
+Expected behavior:
+
+- the compare page shows **Blocked — required templates are not installed**, lists every missing template and offers no **Prepare and review update** action;
+- batch preparation classifies the template as **Blocked** with *Install required templates first: …* and offers no confirmation or reviewed selection;
+- the backup count is unchanged, because a dependency-blocked update creates no rollback backup;
+- no `configuration.import` is attempted and operation history records no write;
+- after installing the listed templates through the installation flow, preparing the update again removes the block and the template returns to its normal Ready/manual-review classification.
 
 ## 6. Batch classification sanity checks
 
@@ -815,9 +833,9 @@ Stop all further writes if any occurs:
 
 In a write-performed-but-unvalidated state, inspect the current Zabbix template manually before choosing the next operation.
 
-## 16. Exit criteria for beta.61 laboratory validation
+## 16. Exit criteria for beta.64 laboratory validation
 
-A Zabbix generation passes beta.61 only after evidence demonstrates:
+A Zabbix generation passes beta.64 only after evidence demonstrates:
 
 ```text
 module discovery/enable
@@ -844,6 +862,7 @@ global controlled-operation serialization
 air-gapped/offline-only regression
 runtime setup helper validation
 individual local-overwrite acknowledgement
+missing template-link prerequisite block (5I)
 no unexpected PHP/frontend errors
 ```
 

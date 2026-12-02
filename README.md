@@ -10,9 +10,9 @@ It does not modify Zabbix core files and is not an official Zabbix LLC product.
 
 ## Status
 
-Latest published laboratory prerelease: **v0.1.0-beta.63** (2026-10-10).
+Latest published laboratory prerelease: **v0.1.0-beta.64** (2026-12-02).
 
-Current candidate on `main`: **0.1.0-beta.64** (not tagged or published). It blocks updates whose official candidate links templates that are not installed, before backup or confirmation, and removes a PHP 8.5 deprecation. See the [beta.64 notes](docs/releases/v0.1.0-beta.64-notes.md).
+Beta.64 blocks updates whose official candidate links templates that are not installed, before backup or confirmation, and removes a PHP 8.5 deprecation. See the [beta.64 notes](docs/releases/v0.1.0-beta.64-notes.md). `main` may contain later fixes listed under `[Unreleased]` in the changelog; use the tag for field evidence.
 
 This version is intended for **laboratory testing**.
 
@@ -25,11 +25,11 @@ This version is intended for **laboratory testing**.
 - Production use: not yet recommended.
 - Critical-analysis remediation: [evidence-based closure ledger](docs/critical-analysis-remediation.md). This explicitly records unresolved external-validation and offline/history risks.
 - Community testing: feedback and reproducible field-validation reports are welcome.
-- Published laboratory prerelease: **v0.1.0-beta.63** with checksummed `.tar.gz` and `.zip` assets.
+- Published laboratory prerelease: **v0.1.0-beta.64** with checksummed `.tar.gz` and `.zip` assets.
 
-Beta.63 is the current published laboratory prerelease; beta.62 and beta.61 remain immutable historical releases. It keeps the beta.60 three-way normalization and changes known-risk handling so complete, fully identified conflicts/local-overwrite conditions use an explicit reviewed path instead of an absolute block. Reviewed single and batch updates use one acknowledgement while unknown/unresolved, integrity, security and uncertain-write conditions remain hard blockers.
+Beta.64 is the current published laboratory prerelease; beta.63, beta.62 and beta.61 remain immutable historical releases. Beta.63 kept the beta.60 three-way normalization and changes known-risk handling so complete, fully identified conflicts/local-overwrite conditions use an explicit reviewed path instead of an absolute block. Reviewed single and batch updates use one acknowledgement while unknown/unresolved, integrity, security and uncertain-write conditions remain hard blockers.
 
-Formal tag/GitHub Release automation, release-package smoke validation and disposable Zabbix 7/8 runtime gates are in place. **v0.1.0-beta.63 is the current immutable laboratory prerelease** for the remaining real Zabbix 7.x/8.x controlled-write field matrix. Production use remains unsupported.
+Formal tag/GitHub Release automation, release-package smoke validation and disposable Zabbix 7/8 runtime gates are in place. **v0.1.0-beta.64 is the current immutable laboratory prerelease** for the remaining real Zabbix 7.x/8.x controlled-write field matrix. Production use remains unsupported.
 
 For a new laboratory installation, use the quick installer below. For validation work, always record the exact installed version and commit/source ref.
 
@@ -255,18 +255,18 @@ After reviewing and pinning the source revision, a root administrator can run `s
 
 ## Manual installation for laboratory testing
 
-Clone the repository and record the exact commit used. Use the published prerelease tag for reproducible field evidence; use `main` only to test the current candidate:
+Clone the repository and record the exact commit used. Use the published prerelease tag for reproducible field evidence; use `main` only to test unreleased changes:
 
 ```bash
 git clone https://github.com/kmansur/zabbix-template-update-manager.git
 cd zabbix-template-update-manager
-git switch --detach v0.1.0-beta.63   # published prerelease
-# or: git switch main                 # current candidate (0.1.0-beta.64)
+git switch --detach v0.1.0-beta.64   # published prerelease
+# or: git switch main                 # unreleased changes (not field evidence)
 cat VERSION
 git rev-parse HEAD
 ```
 
-Expected `VERSION`: `0.1.0-beta.63` for the published tag, `0.1.0-beta.64` for the current `main` candidate.
+Expected `VERSION` for the published tag: `0.1.0-beta.64`.
 
 Zabbix frontend modules are installed as one directory under the frontend `modules` directory. The package-specific path can vary, so locate it first rather than assuming a path:
 
