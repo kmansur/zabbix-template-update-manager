@@ -3,10 +3,12 @@
 namespace Modules\ZabbixTemplateUpdateManager\Repository;
 
 use Modules\ZabbixTemplateUpdateManager\Support\ProjectVersion;
+use Modules\ZabbixTemplateUpdateManager\Support\StreamHttpFetch;
 use RuntimeException;
 use Throwable;
 
 require_once dirname(__DIR__).'/Support/ProjectVersion.php';
+require_once dirname(__DIR__).'/Support/StreamHttpFetch.php';
 require_once __DIR__.'/OfflineBundleRepository.php';
 require_once __DIR__.'/UpstreamIndexRepository.php';
 
@@ -200,12 +202,16 @@ final class UpstreamTemplateSourceRepository {
 			]
 		]);
 
-		$content = @file_get_contents($url, false, $context, 0, self::MAX_SOURCE_BYTES + 1);
-		if (!is_string($content)) {
+		$response = StreamHttpFetch::get($url, $context, self::MAX_SOURCE_BYTES);
+		$content = $response['content'];
+		if (!is_string($content) || $response['status'] !== 200) {
 			throw new RuntimeException('Unable to retrieve the upstream template source with the PHP stream client.');
 		}
 		if (strlen($content) > self::MAX_SOURCE_BYTES) {
 			throw new RuntimeException('The upstream template source exceeds the size limit.');
+		}
+		if ($content === '') {
+			throw new RuntimeException('The upstream template source is empty.');
 		}
 
 		return $content;
@@ -221,8 +227,11 @@ final class UpstreamTemplateSourceRepository {
 		$tooLarge = false;
 		$options = [
 			CURLOPT_RETURNTRANSFER => false,
-			CURLOPT_FOLLOWLOCATION => true,
-			CURLOPT_MAXREDIRS => 3,
+			// Never follow redirects: the canonical raw-source endpoints answer
+			// directly, and following first would send a server-side request to an
+			// arbitrary redirect target before the final-host check below runs.
+			CURLOPT_FOLLOWLOCATION => false,
+			CURLOPT_MAXREDIRS => 0,
 			CURLOPT_CONNECTTIMEOUT => 3,
 			CURLOPT_TIMEOUT => 5,
 			CURLOPT_USERAGENT => ProjectVersion::userAgent(),
