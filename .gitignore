@@ -19,7 +19,7 @@ cache/
 data/
 logs/
 backups/
-repository/
+/repository/
 
 # Temporary
 *.tmp
