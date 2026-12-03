@@ -3,11 +3,13 @@
 namespace Modules\ZabbixTemplateUpdateManager\Repository;
 
 use Modules\ZabbixTemplateUpdateManager\Support\ProjectVersion;
+use Modules\ZabbixTemplateUpdateManager\Support\StreamHttpFetch;
 use Modules\ZabbixTemplateUpdateManager\Support\ZabbixVersion;
 use RuntimeException;
 use Throwable;
 
 require_once dirname(__DIR__).'/Support/ProjectVersion.php';
+require_once dirname(__DIR__).'/Support/StreamHttpFetch.php';
 require_once dirname(__DIR__).'/Support/ZabbixVersion.php';
 require_once __DIR__.'/OfflineBundleRepository.php';
 
@@ -438,6 +440,7 @@ final class UpstreamIndexRepository {
 				'method' => 'GET',
 				'timeout' => 10,
 				'ignore_errors' => true,
+				'follow_location' => 0,
 				'header' => "User-Agent: ".ProjectVersion::userAgent()."\r\n"
 			],
 			'ssl' => [
@@ -446,24 +449,11 @@ final class UpstreamIndexRepository {
 			]
 		]);
 
-		// Read response headers from the stream metadata instead of $http_response_header:
-		// PHP 8.5 deprecates that magic local, and PHP < 8.4 lacks http_get_last_response_headers().
-		$content = false;
-		$responseHeaders = [];
-		$handle = @fopen($url, 'rb', false, $context);
-		if (is_resource($handle)) {
-			$meta = stream_get_meta_data($handle);
-			if (is_array($meta['wrapper_data'] ?? null)) {
-				$responseHeaders = $meta['wrapper_data'];
-			}
-			$content = stream_get_contents($handle, self::MAX_INDEX_BYTES + 1);
-			fclose($handle);
-		}
-		$status = 0;
-		if (isset($responseHeaders[0])
-				&& preg_match('#^HTTP/\S+\s+(\d{3})#', (string) $responseHeaders[0], $matches) === 1) {
-			$status = (int) $matches[1];
-		}
+		// StreamHttpFetch reads the status from stream metadata (no $http_response_header,
+		// deprecated in PHP 8.5). Redirects are never followed, matching the cURL client.
+		$response = StreamHttpFetch::get($url, $context, self::MAX_INDEX_BYTES);
+		$content = $response['content'];
+		$status = $response['status'];
 
 		if (!is_string($content) || $status !== 200) {
 			$error = error_get_last();

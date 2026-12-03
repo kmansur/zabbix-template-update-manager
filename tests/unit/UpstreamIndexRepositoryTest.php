@@ -145,4 +145,18 @@ assertUpstreamValue(
 	'Legacy indexes without raw source fingerprints must remain readable for non-write analysis.'
 );
 
+// Redirect policy: every upstream fetcher refuses redirects on both the cURL and the
+// stream path, and no code may re-enable following later.
+foreach (['UpstreamIndexRepository', 'UpstreamTemplateSourceRepository', 'UpstreamTemplateHistoryRepository'] as $class) {
+	$fetcherSource = (string) file_get_contents(dirname(__DIR__, 2).'/src/Repository/'.$class.'.php');
+	assertUpstreamValue(1, substr_count($fetcherSource, 'CURLOPT_FOLLOWLOCATION => false'),
+		$class.' must disable cURL redirect following exactly once.');
+	assertUpstreamValue(0, preg_match('/FOLLOWLOCATION\s*(=>|,)\s*(true|1)\b/', $fetcherSource),
+		$class.' must never re-enable cURL redirect following.');
+	assertUpstreamValue(true, str_contains($fetcherSource, "'follow_location' => 0"),
+		$class.' stream fallback must not follow redirects.');
+	assertUpstreamValue(true, str_contains($fetcherSource, 'StreamHttpFetch::get('),
+		$class.' stream fallback must use the shared status-checked fetch helper.');
+}
+
 echo "UpstreamIndexRepository tests passed.\n";

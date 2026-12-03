@@ -65,6 +65,8 @@ try {
 		}
 	}
 	assertStreamFetch(true, $ready, 'The local PHP test server did not start.');
+	// A bind failure makes `php -S` exit; never probe a foreign listener on a reused port.
+	assertStreamFetch(true, proc_get_status($server)['running'], 'The local PHP test server is not running (port in use?).');
 
 	$context = static fn() => stream_context_create(['http' => ['method' => 'GET', 'timeout' => 5, 'follow_location' => 0]]);
 	$base = 'http://127.0.0.1:'.$port;
@@ -83,6 +85,9 @@ try {
 	assertStreamFetch(5, strlen((string) $bounded['content']), 'The body read must stop at maxBytes + 1 so callers can detect oversize.');
 }
 finally {
+	if (isset($pipes[0]) && is_resource($pipes[0])) {
+		fclose($pipes[0]);
+	}
 	proc_terminate($server);
 	proc_close($server);
 	foreach (glob($dir.DIRECTORY_SEPARATOR.'*') ?: [] as $file) {

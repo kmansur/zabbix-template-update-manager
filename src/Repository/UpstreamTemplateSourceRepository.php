@@ -210,6 +210,9 @@ final class UpstreamTemplateSourceRepository {
 		if (strlen($content) > self::MAX_SOURCE_BYTES) {
 			throw new RuntimeException('The upstream template source exceeds the size limit.');
 		}
+		if ($content === '') {
+			throw new RuntimeException('The upstream template source is empty.');
+		}
 
 		return $content;
 	}
