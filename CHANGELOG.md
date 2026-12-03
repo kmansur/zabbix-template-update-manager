@@ -14,6 +14,7 @@ All notable changes to Template Update Manager will be documented in this file.
 - Batch bookkeeping no longer runs inside the write `try` block: a plan-state persistence error after a successful write can no longer turn a validated update/install into a reported failure. The response flags `batch_state_error` and the browser stops the batch.
 - `BatchOperationRepository::begin()` now refuses a request whose review mode (`manual_override`) differs from the persisted plan entry.
 - Upstream raw-source and history requests no longer follow redirects (cURL `CURLOPT_FOLLOWLOCATION` off, matching the index client), so a redirect target never receives a server-side request before the host check. The no-cURL stream fallback now requires HTTP 200 instead of accepting any body, read through stream metadata (no `$http_response_header`). The canonical `git.zabbix.com` and `raw.githubusercontent.com` endpoints were confirmed to answer 200 directly. The index stream fallback now also sets `follow_location = 0` and shares the same `StreamHttpFetch` helper, and the source stream fallback rejects an empty 200 body like the cURL client.
+- `.gitignore` anchors the runtime `repository/` rule to the repository root (`/repository/`); on case-insensitive filesystems it previously matched `src/Repository/` and made `git add` of tracked repository classes fail.
 
 ### Tests
 
