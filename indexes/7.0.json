@@ -3,8 +3,8 @@
   "source": {
     "line": "7.0",
     "ref": "release/7.0",
-    "commit": "03ed4948ddfef57f2fe7571894f940e5f27765d4",
-    "commit_date": "2026-12-10T21:40:35+02:00",
+    "commit": "8098ffd4dca35cd4bd4c94817bef0322be42f90b",
+    "commit_date": "2026-12-14T16:57:37+02:00",
     "canonical_repository": "https://git.zabbix.com/projects/ZBX/repos/zabbix/",
     "mirror_repository": "https://github.com/zabbix/zabbix"
   },
@@ -2801,7 +2801,7 @@
       "sources": [
         {
           "path": "templates/app/vmware/template_app_vmware.yaml",
-          "sha256": "2e3d7a73da4bcfab68d5cd3043c17027d4e0dff887597393f6ce660e0c66fb5f"
+          "sha256": "4b0fdbc8b190ee8efe25fe23b355ec02e62610018fce0f1d39d26820130336ba"
         }
       ],
       "version_commit": "3d23a2f61b398401c98a2981d7c566c9ee3c8d96",
@@ -2875,26 +2875,26 @@
       "name": "VMware Hypervisor",
       "technical_name": "VMware Hypervisor",
       "vendor_name": "Zabbix",
-      "vendor_version": "7.0-5",
+      "vendor_version": "7.0-6",
       "paths": [
         "templates/app/vmware/template_app_vmware.yaml",
         "templates/app/vmware_fqdn/template_app_vmware_fqdn.yaml"
       ],
       "content_sha256s": [
-        "01babb8f7161d06fa01163b7b84e70c52eb1bb8716380574a6615d261a5e5a4b"
+        "f4feeee62a04b8c9ceea2648ead7e236ff3f461716ed455108f2976dbed56b36"
       ],
       "sources": [
         {
           "path": "templates/app/vmware/template_app_vmware.yaml",
-          "sha256": "2e3d7a73da4bcfab68d5cd3043c17027d4e0dff887597393f6ce660e0c66fb5f"
+          "sha256": "4b0fdbc8b190ee8efe25fe23b355ec02e62610018fce0f1d39d26820130336ba"
         },
         {
           "path": "templates/app/vmware_fqdn/template_app_vmware_fqdn.yaml",
-          "sha256": "62cf2779fb156c771dde1fb927671d0a23b54f5ce90bb879841810baaca4d85a"
+          "sha256": "5e3967dae4dabd99e47969fa8fc77c1362f389703a6818eece1a0079afeb52a7"
         }
       ],
-      "version_commit": "b66c3d328fb7e61307bfb60e0ad7f2f5c9abbe8c",
-      "version_date": "2026-07-06T12:52:09+02:00"
+      "version_commit": "8d71aa4471f92323711267ea5fa7b41a0b367950",
+      "version_date": "2026-11-26T17:31:41+01:00"
     },
     "5920713da492452889adabc25e259caa": {
       "uuid": "5920713da492452889adabc25e259caa",
@@ -3363,21 +3363,21 @@
       "name": "VeloCloud SD-WAN Edge by HTTP",
       "technical_name": "VeloCloud SD-WAN Edge by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "7.0-2",
+      "vendor_version": "7.0-3",
       "paths": [
         "templates/net/velocloud_http/template_net_velocloud_http.yaml"
       ],
       "content_sha256s": [
-        "78b889f9ac42454bd89137026587cf1284a6fc47e31cc5ba97088f6b1739bfb5"
+        "fa78038a17b78e958b0f69b3a5d490707916f0a845e2cad51dfd537c88dde587"
       ],
       "sources": [
         {
           "path": "templates/net/velocloud_http/template_net_velocloud_http.yaml",
-          "sha256": "2a0cf64bb29cd2dcb16f1cb9ae436bc6567ee159181670bae86b7b64df75f66c"
+          "sha256": "f834de54ce88cacef4bdabdb0c0ad18da2d103afd463cd9adeb90e0b547ff37b"
         }
       ],
-      "version_commit": "3d23a2f61b398401c98a2981d7c566c9ee3c8d96",
-      "version_date": "2026-08-13T12:06:15+02:00"
+      "version_commit": "52b2bd2add9d893b584325437582d4002dbfc756",
+      "version_date": "2026-12-03T14:14:58+01:00"
     },
     "6ff896f545e043cc98de6d98698d41df": {
       "uuid": "6ff896f545e043cc98de6d98698d41df",
@@ -3647,11 +3647,11 @@
       "sources": [
         {
           "path": "templates/app/vmware/template_app_vmware.yaml",
-          "sha256": "2e3d7a73da4bcfab68d5cd3043c17027d4e0dff887597393f6ce660e0c66fb5f"
+          "sha256": "4b0fdbc8b190ee8efe25fe23b355ec02e62610018fce0f1d39d26820130336ba"
         },
         {
           "path": "templates/app/vmware_fqdn/template_app_vmware_fqdn.yaml",
-          "sha256": "62cf2779fb156c771dde1fb927671d0a23b54f5ce90bb879841810baaca4d85a"
+          "sha256": "5e3967dae4dabd99e47969fa8fc77c1362f389703a6818eece1a0079afeb52a7"
         }
       ],
       "version_commit": "b66c3d328fb7e61307bfb60e0ad7f2f5c9abbe8c",
@@ -4502,21 +4502,21 @@
       "name": "ClickHouse by HTTP",
       "technical_name": "ClickHouse by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "7.0-1",
+      "vendor_version": "7.0-2",
       "paths": [
         "templates/db/clickhouse_http/template_db_clickhouse_http.yaml"
       ],
       "content_sha256s": [
-        "286cf6c60abe846633b1f3f3cf73698dd4d5e71e36e1498d0f77d1f06c2da1f9"
+        "7dccc1e6f5971a32239f88dbe68e2b376b4b92d1abb3db3280f77f4d31b68696"
       ],
       "sources": [
         {
           "path": "templates/db/clickhouse_http/template_db_clickhouse_http.yaml",
-          "sha256": "3104c53aa7c3d991d825dfd33c8bec2b07cfc92cc5d57d76d3518783e35dcad1"
+          "sha256": "0c42bb96e2d0d29aad40d9be975abacdaec544821589a428f8b7f80cd13d3d60"
         }
       ],
-      "version_commit": "8f8d7b9444bc56c4ee2cfcd2e6ff2695f2bd6fd2",
-      "version_date": "2025-01-09T16:09:24+02:00"
+      "version_commit": "e37c9209d7a0669f71061bf108af52afd78a15ef",
+      "version_date": "2026-12-01T21:36:00+01:00"
     },
     "9643f22821104f809e2486be83e1816e": {
       "uuid": "9643f22821104f809e2486be83e1816e",
@@ -5814,7 +5814,7 @@
       "sources": [
         {
           "path": "templates/app/vmware_fqdn/template_app_vmware_fqdn.yaml",
-          "sha256": "62cf2779fb156c771dde1fb927671d0a23b54f5ce90bb879841810baaca4d85a"
+          "sha256": "5e3967dae4dabd99e47969fa8fc77c1362f389703a6818eece1a0079afeb52a7"
         }
       ],
       "version_commit": "3d23a2f61b398401c98a2981d7c566c9ee3c8d96",
@@ -6392,21 +6392,21 @@
       "name": "Redis by Zabbix agent 2",
       "technical_name": "Redis by Zabbix agent 2",
       "vendor_name": "Zabbix",
-      "vendor_version": "7.0-4",
+      "vendor_version": "7.0-5",
       "paths": [
         "templates/db/redis/template_db_redis.yaml"
       ],
       "content_sha256s": [
-        "68c85fad64a5c7c434079d6c5661a088a9e897f882569be205482959e71b5a66"
+        "f94628e74d476cee4deb44d40e2e704cf0116e2c21b2c2139e71a81882b00667"
       ],
       "sources": [
         {
           "path": "templates/db/redis/template_db_redis.yaml",
-          "sha256": "0532b6d417f5a93c515377fb84a461aaa971f56910be03ecc0e971dd0d6bec9a"
+          "sha256": "86f737af4119053526ac1142254c317819212e9f7c7e06bcf0d55176a3e20c64"
         }
       ],
-      "version_commit": "eadc8903ca2ec430e8386192df85ed2c4a2d30b1",
-      "version_date": "2026-08-07T12:39:05+03:00"
+      "version_commit": "8d71aa4471f92323711267ea5fa7b41a0b367950",
+      "version_date": "2026-11-26T17:31:41+01:00"
     },
     "e118ab11c1ec4f9cbe21dfce1441c0f6": {
       "uuid": "e118ab11c1ec4f9cbe21dfce1441c0f6",
@@ -6486,7 +6486,7 @@
       "sources": [
         {
           "path": "templates/net/velocloud_http/template_net_velocloud_http.yaml",
-          "sha256": "2a0cf64bb29cd2dcb16f1cb9ae436bc6567ee159181670bae86b7b64df75f66c"
+          "sha256": "f834de54ce88cacef4bdabdb0c0ad18da2d103afd463cd9adeb90e0b547ff37b"
         }
       ],
       "version_commit": "3d23a2f61b398401c98a2981d7c566c9ee3c8d96",
@@ -6497,21 +6497,21 @@
       "name": "Cisco SD-WAN device by HTTP",
       "technical_name": "Cisco SD-WAN device by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "7.0-3",
+      "vendor_version": "7.0-4",
       "paths": [
         "templates/net/cisco/cisco_sdwan_http/template_net_cisco_sdwan_http.yaml"
       ],
       "content_sha256s": [
-        "7b4eca78e03f88111bd0bfa4dc6a2a548879a67a7cc4954fcfd4df89a575fcbd"
+        "ecd5c09c508db2a96700497ebf48bc8908d4ff4fe86a6eef2d45316a071ca7d7"
       ],
       "sources": [
         {
           "path": "templates/net/cisco/cisco_sdwan_http/template_net_cisco_sdwan_http.yaml",
-          "sha256": "8b597beaf462489a21f65657b9932a3742b6a33ccc825c6a5e686560aeac096c"
+          "sha256": "bc648362f73b7ad04f0f3cedad6c06cbcee720ee0317be732c4205708e16ce9e"
         }
       ],
-      "version_commit": "3d23a2f61b398401c98a2981d7c566c9ee3c8d96",
-      "version_date": "2026-08-13T12:06:15+02:00"
+      "version_commit": "8d71aa4471f92323711267ea5fa7b41a0b367950",
+      "version_date": "2026-11-26T17:31:41+01:00"
     },
     "e2307c94f1744af7a8f1f458a67af424": {
       "uuid": "e2307c94f1744af7a8f1f458a67af424",
@@ -6633,7 +6633,7 @@
       "sources": [
         {
           "path": "templates/net/cisco/cisco_sdwan_http/template_net_cisco_sdwan_http.yaml",
-          "sha256": "8b597beaf462489a21f65657b9932a3742b6a33ccc825c6a5e686560aeac096c"
+          "sha256": "bc648362f73b7ad04f0f3cedad6c06cbcee720ee0317be732c4205708e16ce9e"
         }
       ],
       "version_commit": "3d23a2f61b398401c98a2981d7c566c9ee3c8d96",
