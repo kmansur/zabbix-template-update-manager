@@ -3,8 +3,8 @@
   "source": {
     "line": "8.0",
     "ref": "release/8.0",
-    "commit": "bd6210996b7aaf7cc879984e8e934be86f3e4972",
-    "commit_date": "2026-12-28T13:28:01+02:00",
+    "commit": "5ac764f9fc996b2b924d36efdc80e05d348036c4",
+    "commit_date": "2026-12-28T16:38:27+02:00",
     "canonical_repository": "https://git.zabbix.com/projects/ZBX/repos/zabbix/",
     "mirror_repository": "https://github.com/zabbix/zabbix"
   },
@@ -2644,21 +2644,21 @@
       "name": "Podman by Zabbix agent",
       "technical_name": "Podman by Zabbix agent",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-1",
+      "vendor_version": "8.0-2",
       "paths": [
         "templates/app/podman/podman_agent/template_app_podman_agent.yaml"
       ],
       "content_sha256s": [
-        "463393c4d6b01c3f7b233c228991fb5f8ebd6ce7594123a38e2c43e9ec1ec1f2"
+        "b1ccbafeac492e6da7aa11c37fb3aa2c422504ca0842d12771719ad3f1d2c351"
       ],
       "sources": [
         {
           "path": "templates/app/podman/podman_agent/template_app_podman_agent.yaml",
-          "sha256": "5144b8d2f88eabf4471e592f5ab8dd4f1f4c26331e7ed95046a1b8c5ca81090e"
+          "sha256": "d7c9029986f6ac12d60e239aff3ee15a705bbba5e594a3982916cd935590a1f2"
         }
       ],
-      "version_commit": "8c4aa1e8d2e299476c5e13c84f382c3dbdc51264",
-      "version_date": "2026-07-17T10:50:47+02:00"
+      "version_commit": "1385377b309b116968ef0f7bc0996afd96bfde86",
+      "version_date": "2026-12-03T16:23:14+02:00"
     },
     "4b27e636b6ad4ce68511d344d5604999": {
       "uuid": "4b27e636b6ad4ce68511d344d5604999",
@@ -4187,21 +4187,21 @@
       "name": "AIX by Zabbix agent",
       "technical_name": "AIX by Zabbix agent",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-3",
+      "vendor_version": "8.0-4",
       "paths": [
         "templates/os/aix/template_os_aix.yaml"
       ],
       "content_sha256s": [
-        "088bb49026682a5718f8416a4e662243aa29ed24a5f065166bfae5ca2f2a862e"
+        "97e146d1393edc56d8808d48b687d97afc61a18a6f2a6c5ccb8defa392bd9d9d"
       ],
       "sources": [
         {
           "path": "templates/os/aix/template_os_aix.yaml",
-          "sha256": "1654de974a63c6e6090271cc74028843a989074170f9c4d662457ef70b99b39b"
+          "sha256": "452e849d22facc3e0cb130aecd0b2d9fb7abd32afdbd9c6f6580b32c1a3f2937"
         }
       ],
-      "version_commit": "a01eb2ae62bfceec2353f0a66c2652dd76cd5091",
-      "version_date": "2026-09-30T09:06:20+02:00"
+      "version_commit": "4d35b3c2b438b03ba0f915f7377b1c545ab92168",
+      "version_date": "2026-12-17T16:29:02+02:00"
     },
     "7f44e67e3f564ec9894c9142d7276553": {
       "uuid": "7f44e67e3f564ec9894c9142d7276553",
@@ -4292,21 +4292,21 @@
       "name": "Podman by Zabbix agent active",
       "technical_name": "Podman by Zabbix agent active",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-1",
+      "vendor_version": "8.0-2",
       "paths": [
         "templates/app/podman/podman_agent_active/template_app_podman_agent_active.yaml"
       ],
       "content_sha256s": [
-        "3fda74a4a91b13c6282bfb23909a7a0aaf896b16c27323278b67ffc62a7fd2f2"
+        "1255a6973eeea6fe1eed6015cf84f5df07b5a6b223eac701b0a59ba983f1fe78"
       ],
       "sources": [
         {
           "path": "templates/app/podman/podman_agent_active/template_app_podman_agent_active.yaml",
-          "sha256": "5d86f5e5c3de99738d450afa989bc460e33cb9a4ed1970e40343348b5913f67b"
+          "sha256": "e91579390bfa0c4798f541afd955cddae9228f7a51233d56feaa29a4e1ce44e7"
         }
       ],
-      "version_commit": "8c4aa1e8d2e299476c5e13c84f382c3dbdc51264",
-      "version_date": "2026-07-17T10:50:47+02:00"
+      "version_commit": "1385377b309b116968ef0f7bc0996afd96bfde86",
+      "version_date": "2026-12-03T16:23:14+02:00"
     },
     "815b5a81b29a477695fddbd533ad9c84": {
       "uuid": "815b5a81b29a477695fddbd533ad9c84",
@@ -6434,21 +6434,21 @@
       "name": "Podman by HTTP",
       "technical_name": "Podman by HTTP",
       "vendor_name": "Zabbix",
-      "vendor_version": "8.0-3",
+      "vendor_version": "8.0-4",
       "paths": [
         "templates/app/podman/podman_http/template_app_podman_http.yaml"
       ],
       "content_sha256s": [
-        "04bfe56fc989ecd3d9a497e01639976f40ebef9f145a918e8f9d18be034950c4"
+        "78265b61a1f436fe2aa364e83de27324d17483fa727f273d4ceff5db3059d2a7"
       ],
       "sources": [
         {
           "path": "templates/app/podman/podman_http/template_app_podman_http.yaml",
-          "sha256": "c34adfa4d90d26fdfc6cfd6183290ecf003981041c0868d447be1fef91f737b9"
+          "sha256": "6fd9226e1d64fb193b64b7747791d549862f2849c65b59dd740c3b79a668d45c"
         }
       ],
-      "version_commit": "2d9713a1478a698650dae77629fa582a0cc975af",
-      "version_date": "2026-10-16T11:19:40+03:00"
+      "version_commit": "1385377b309b116968ef0f7bc0996afd96bfde86",
+      "version_date": "2026-12-03T16:23:14+02:00"
     },
     "c9e1acd3ae4a427ab39724b6bcaf839e": {
       "uuid": "c9e1acd3ae4a427ab39724b6bcaf839e",

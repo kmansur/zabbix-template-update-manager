@@ -3,8 +3,8 @@
   "source": {
     "line": "7.0",
     "ref": "release/7.0",
-    "commit": "cba8f921f9dff4dd67aa64c0cc56d6e19d2a0682",
-    "commit_date": "2026-12-28T12:45:20+02:00",
+    "commit": "3687807fc0c2cc53eac0299fabc0aa15b6a2d978",
+    "commit_date": "2026-12-28T16:17:22+02:00",
     "canonical_repository": "https://git.zabbix.com/projects/ZBX/repos/zabbix/",
     "mirror_repository": "https://github.com/zabbix/zabbix"
   },
@@ -3767,21 +3767,21 @@
       "name": "AIX by Zabbix agent",
       "technical_name": "AIX by Zabbix agent",
       "vendor_name": "Zabbix",
-      "vendor_version": "7.0-2",
+      "vendor_version": "7.0-3",
       "paths": [
         "templates/os/aix/template_os_aix.yaml"
       ],
       "content_sha256s": [
-        "b75c30f09b36ae2f2ce4caad5f79f90e191dd2c9d1e9781d6fdf84ff1de97651"
+        "60103f31b1f86b39ccd5be156c0df803994012d79a9e00a9dd15cc6b2ab068a9"
       ],
       "sources": [
         {
           "path": "templates/os/aix/template_os_aix.yaml",
-          "sha256": "8afb34559ac20f80786576837b627351f12001171aa6edbf9ebed3bc0d7c62f0"
+          "sha256": "7c166ff2d847fd04b3192355870a8e0bbb81bb749533844d1f7678881674fc41"
         }
       ],
-      "version_commit": "7446bcb1f8b47a88a72c6398077d7382842c7cb4",
-      "version_date": "2025-02-05T23:45:19+01:00"
+      "version_commit": "a5eb50ab1ccf097f5651dc65a637ddfe2583d7e8",
+      "version_date": "2026-12-17T16:24:24+02:00"
     },
     "7f44e67e3f564ec9894c9142d7276553": {
       "uuid": "7f44e67e3f564ec9894c9142d7276553",
