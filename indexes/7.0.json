@@ -3,8 +3,8 @@
   "source": {
     "line": "7.0",
     "ref": "release/7.0",
-    "commit": "3687807fc0c2cc53eac0299fabc0aa15b6a2d978",
-    "commit_date": "2026-12-28T16:17:22+02:00",
+    "commit": "011fa748b186c9869b0d74956f0c76caac939524",
+    "commit_date": "2026-12-29T13:52:57+02:00",
     "canonical_repository": "https://git.zabbix.com/projects/ZBX/repos/zabbix/",
     "mirror_repository": "https://github.com/zabbix/zabbix"
   },
@@ -2266,21 +2266,21 @@
       "name": "F5 Big-IP by SNMP",
       "technical_name": "F5 Big-IP by SNMP",
       "vendor_name": "Zabbix",
-      "vendor_version": "7.0-6",
+      "vendor_version": "7.0-7",
       "paths": [
         "templates/net/f5_bigip_snmp/template_net_f5_bigip_snmp.yaml"
       ],
       "content_sha256s": [
-        "f69efc192c26a4a5ee83542e2553047abceb8516e3369336983184ed475a2ddd"
+        "143e748e56c66773b246884badde6f85c06ccff1c6a6b39a2a77081d12dda8e7"
       ],
       "sources": [
         {
           "path": "templates/net/f5_bigip_snmp/template_net_f5_bigip_snmp.yaml",
-          "sha256": "f56b3848640377ffe4a73fa7e554e1ddf41635bcc35f9556089c74fde9569eaf"
+          "sha256": "31020e6a35f7226b08b5b71b9ad2da8370319c007f72e02d9dc6fb3c580ec8d1"
         }
       ],
-      "version_commit": "7f955dfc61f7f59c1070609b2200d85a8a4576ec",
-      "version_date": "2026-08-07T12:20:02+02:00"
+      "version_commit": "799a21f69091c7a3b95d0a029021b3575d8ab294",
+      "version_date": "2026-12-01T10:29:36+01:00"
     },
     "44eac6a1abe34999b85ad6d0e40073fd": {
       "uuid": "44eac6a1abe34999b85ad6d0e40073fd",
