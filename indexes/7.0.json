@@ -3,8 +3,8 @@
   "source": {
     "line": "7.0",
     "ref": "release/7.0",
-    "commit": "685359014d4d91f25c4568dfd042ec05fd308c3e",
-    "commit_date": "2026-12-30T13:40:45+02:00",
+    "commit": "b73ac4c6e25c44621cf38803beb02a812d865c7e",
+    "commit_date": "2027-01-01T20:55:43+02:00",
     "canonical_repository": "https://git.zabbix.com/projects/ZBX/repos/zabbix/",
     "mirror_repository": "https://github.com/zabbix/zabbix"
   },
